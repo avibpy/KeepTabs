@@ -1,107 +1,95 @@
-# Dependency and Supply-Chain Security Policy
+# Dependency and Supply-Chain Security
 
-## 1. Principles
+## 1. Scope and principles
 
-- **Fewer dependencies are safer.** Prefer the standard library. Every dependency
-  is attack surface, maintenance load, and a licensing obligation.
-- **Reproducible builds.** What CI tested is exactly what ships.
-- **Pinned, verified, reviewed.** No floating versions, no unverified downloads.
+Prefer the standard library and a small application. Revision 3 adds no runtime
+or provider dependency. Pins/hashes constrain which artifact runs; they do not
+prove it safe. CI tests cannot authenticate a PR that rewrites those tests.
 
-## 2. Python dependencies
+## 2. Dependencies
 
-- Managed with [`uv`](https://docs.astral.sh/uv/). `uv.lock` is committed and
-  includes hashes for every artifact.
-- CI installs with `uv sync --locked`; a lockfile that does not match
-  `pyproject.toml` fails the build.
-- Runtime dependencies are declared in `[project.dependencies]`. Development
-  tools are in `[dependency-groups].dev` and pinned to exact versions.
-- Prefer packages that ship wheels. A new dependency that requires building from
-  source (and therefore running arbitrary build code) needs explicit justification.
+Use uv and committed uv.lock. CI installs with `uv sync --locked`; add packages
+through `uv add`, never direct pip installation. Pin direct dev/audit tools exactly.
+New source-only packages require explicit justification for build-time code.
 
-### Adding a dependency
+For every direct addition/upgrade, document necessity, maintenance/source signal,
+license compatibility, transitive additions and install/import execution risk.
+Security-boundary dependencies need owner review. Dependabot's cooldown reduces
+exposure to very recent releases but does not establish trust; security updates
+may bypass it.
 
-A PR that adds or upgrades a **direct** dependency MUST state in the PR description:
+### Revision 3 dev-only parser rationale
 
-1. Why the standard library or an existing dependency is insufficient.
-2. Maintenance signal: recent releases, number of maintainers, open security issues.
-3. License (must be compatible with the project license; copyleft licenses
-   require owner approval).
-4. Transitive dependencies it pulls in (`uv tree --package <name>`).
-5. Whether it executes code at install/import time beyond normal module loading.
-
-Dependencies that touch security boundaries (auth, crypto, parsing of untrusted
-content, provider SDKs) require CODEOWNER review.
-
-### Cooldown
-
-Dependabot is configured with a cooldown so newly published versions are not
-proposed immediately (reduces exposure to compromised releases that are pulled
-within days). Security updates bypass cooldown.
-
-## 3. GitHub Actions
-
-- Every third-party action is pinned to a **full commit SHA**, with the version
-  in a trailing comment. Enforced by `tests/security/test_workflow_hardening.py`
-  and by `zizmor`.
-- Workflows declare top-level `permissions: {}` or `contents: read` and grant
-  additional scopes per job only where required.
-- `actions/checkout` uses `persist-credentials: false`.
-- `pull_request_target` and `workflow_run` triggers are prohibited unless
-  approved via ADR.
-- No `curl | sh`. Downloaded binaries are verified against a pinned SHA-256.
-- No secrets are available to workflows triggered by pull requests from forks.
-
-## 4. Automated checks (CI)
-
-| Check | Tool | Gate |
+| Package | Pin | Purpose / license |
 |---|---|---|
-| Known-vulnerable Python packages | `pip-audit` against the locked requirements | `Security required` |
-| New dependencies with known vulnerabilities (PRs) | `actions/dependency-review-action` | `Security required` (high+ severity) |
-| Secrets in full history | `gitleaks` | `Security required` |
-| Workflow misconfiguration, impostor commits | `zizmor` (online audits) | `Security required` |
-| Static analysis | CodeQL (Python, Actions) | `CodeQL required` |
-| Lint incl. security rules, types, tests | `ruff`, `mypy`, `pytest` | `CI required` |
+| PyYAML | 6.0.4 | Parse actual workflow structure instead of maintaining regex/custom YAML semantics; MIT |
+| types-PyYAML | 6.0.12.20261206 | Strict typing for that parser; Apache-2.0 |
 
-Checks block merging only once branch protection requires the three gate checks
-(see `GOVERNANCE.md`); this has not been configured yet. License policy checks are
-not automated yet; licenses are reviewed manually per §2.
+The standard library has no YAML parser. Both additions have no transitive
+runtime requirements (`uv tree --package pyyaml` and `uv tree --package types-pyyaml`).
+Wheels were installed using `uv add --no-build`; uv.lock records artifact hashes.
+PyYAML has native-extension/parser attack surface and normal import-time code;
+the stubs are typing metadata. Neither is a product dependency.
 
-### Fail-closed behavior
+Metadata, versions and licenses were checked against
+[PyYAML on PyPI](https://pypi.org/project/PyYAML/6.0.4/) and
+[types-PyYAML on PyPI](https://pypi.org/project/types-PyYAML/6.0.12.20261206/).
+PyYAML is the maintained yaml/pyyaml project; stubs come from typeshed. Recent
+release metadata is a maintenance signal, not a complete maintainer or source
+security audit. The locked dependency audit returned no known vulnerabilities
+on 2026-12-14; absence of reported CVEs is not proof of safety. Exact maintainer
+counts and a full upstream security-issue triage were not established. The owner
+approved these pinned development dependencies in principle for final remediation;
+final repository-owner acceptance remains pending. No dependency is added or
+upgraded by the effective-shell correction.
 
-A mandatory check that cannot run must fail, never pass:
+Tests scan and compose nodes with BaseLoader; they do not construct Python
+objects from YAML. Reject explicit tags, aliases, anchors, duplicate keys and merge
+keys. BaseLoader preserves `on` as a string instead of YAML 1.1 boolean conversion.
 
-- Each workflow ends in a `required` gate job (`if: always()`) that fails unless every
-  job reports `success`. Skipped, cancelled, or failed jobs fail the gate (GitHub
-  otherwise treats skipped jobs as passing). The only permitted skip is
-  `dependency-review` outside pull requests.
-- No path filters, `continue-on-error`, `|| true`, or exit-code suppression flags
-  (enforced by `tests/security/test_workflow_hardening.py`).
-- Tool behavior verified on 2026-12-14: `pip-audit --strict` exits non-zero when the
-  vulnerability service is unreachable; `zizmor` exits non-zero on GitHub API errors,
-  but silently runs offline without a token, so the workflow refuses to run it
-  without `GH_TOKEN`; the gitleaks download fails on checksum mismatch; `pytest -m
-  security` fails if no tests are selected.
-- Commits with `[skip ci]` produce no gate results; required checks then stay pending
-  and block merging.
+## 3. Workflows
 
-## 5. Updates
+Require SHA-pinned third-party actions, minimal top-level permissions, narrowly
+reviewed per-job grants and checkout without persisted credentials. Prohibit
+pull_request_target/workflow_run and avoid shared credentials in untrusted PR jobs.
+Downloaded tools need pinned checksums; never pipe remote scripts into a shell.
 
-- Dependabot opens weekly grouped PRs for `uv` and `github-actions`.
-- Update PRs are reviewed like any other change; CI must pass. Changelogs for
-  security-relevant packages (provider SDKs, auth, crypto) are read, not skimmed.
-- Provider SDK upgrades MUST re-run the provider conformance suite
-  (`docs/specs/agent-provider-interface.md` §6).
+YAML structure tests cover the approved workflow set, triggers, gate dependencies,
+conditions and declared/known matrix-expanded check names. Actual gate bodies run
+against adverse dependency results. Only dependency-review may skip outside PRs.
+No conditional required steps or masked-failure flags are permitted by policy.
+The checks do not prove arbitrary shell/action behavior or resist self-modification.
 
-## 6. Releases (future)
+## 4. Local checks versus GitHub enforcement
 
-When KeepTabs publishes artifacts: PyPI Trusted Publishing (OIDC, no long-lived
-tokens), build provenance attestations, an SBOM per release, and signed tags.
-Nothing is published without explicit owner authorization.
+| Check | Local/CI artifact | Additional acceptance requirement |
+|---|---|---|
+| Lint, format, strict types, tests | CI required | Required current PR result under effective branch protection |
+| Locked dependency audit, secret scan, online zizmor, dependency review | Security required | Actual jobs run successfully; local offline zizmor is narrower |
+| CodeQL analysis/upload | CodeQL required | Does not enforce clean vulnerability results |
+| CodeQL vulnerability results | Platform configuration, not custom gate | Separately enforce High+ security alerts and Errors; verify blocked merge |
 
-## 7. Credentials
+No platform enforcement is verified by this revision. See
+[repository-enforcement.md](repository-enforcement.md). Phase 1 remains blocked.
+Missing/skip-ci checks should block merge only when the required protections are
+actually active; do not claim the repository files alone provide that behavior.
 
-- Never commit credentials, tokens, private keys, `.env` files, or real
-  organizational data — including in tests, fixtures, and docs. Use obviously
-  fake values (`test-token-not-real`).
-- If a secret is committed, treat it as compromised: revoke and rotate first,
-  then clean history. Removing the commit is not sufficient.
+`scripts/check.sh` runs the available local checks, including offline zizmor.
+It reports an unavailable optional local gitleaks binary; CI must still run its
+full-history redacted scan. GitHub-only dependency review, authenticated workflow
+audits, CodeQL and effective rules require separate evidence.
+
+## 5. Repository execution safety
+
+Known nested/local agent configuration is prohibited by tests, but arbitrary
+tests/build systems/scripts may also execute code. A denylist is not a sandbox.
+Review inert snapshots in a disposable environment without host-home access or
+project integrations, per [independent-review.md](independent-review.md).
+
+No secrets, real organizational data or provider credentials belong in code,
+fixtures, logs or docs. Use obviously fake data. If credentials are committed,
+revoke/rotate before history cleanup. No remote settings, push, publishing or
+release action is authorized by this policy.
+
+Release provenance, package publishing, additional integrations and provider
+SDKs remain future decisions requiring explicit authorization and review.

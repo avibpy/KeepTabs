@@ -1,8 +1,8 @@
 # Security Policy
 
-KeepTabs handles sensitive organizational data and runs AI agents that can
-propose actions. We take security reports seriously and appreciate responsible
-disclosure.
+KeepTabs is a pre-implementation memory/coordination layer for untrusted external
+AI agents. Its planned MVP does not run agents or execute external actions.
+We appreciate responsible disclosure of repository and proposed-design issues.
 
 ## Supported versions
 
@@ -43,16 +43,19 @@ In scope:
 
 - Authorization bypass, privilege escalation, cross-tenant data access.
 - Prompt injection (direct or indirect) that causes an action, data disclosure,
-  or memory change **without** the required human approval or authorization.
+  or memory change **without** the required server-side authorization.
 - Persistent memory poisoning that bypasses provenance or trust controls.
-- Escape from the agent sandbox, or re-enabling provider built-in tools.
-- Approval bypass, replay, or approval/payload mismatch.
+- Private-submission publication or source-restriction inheritance bypass.
 - MCP interface issues: token audience or passthrough flaws, scope bypass, consent
   confusion, an external agent obtaining data beyond its connection's scopes or the
   user's source permissions.
 - Access to derived information (memories, summaries) from sources the user cannot see.
 - Secret exposure, supply-chain weaknesses in this repository or its CI.
 - Traditional web vulnerabilities (XSS, CSRF, SSRF, injection, IDOR).
+
+Managed runtimes, consequential approvals/dispatch and connectors are deferred,
+not supported product surfaces. Design reports about their future prerequisites
+are welcome, but no implemented control or test is claimed for them.
 
 Out of scope:
 

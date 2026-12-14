@@ -1,93 +1,89 @@
 # Governance
 
-## Maintainers
+## Maintainers and Phase 0 status
 
 | Maintainer | Role |
 |---|---|
 | @avibpy | Founder, sole maintainer, security owner |
 
-KeepTabs currently has **one maintainer**. Independent human review of the
-maintainer's own changes is therefore not yet possible. This document states how
-that is handled honestly, and what changes when a second maintainer joins.
+There is one maintainer. Their own changes have no independent human reviewer.
+AI review is useful additional evidence, not a substitute for that independence.
 
-## Phase A — sole maintainer (current)
+Revision 2 (`207a96c`) received an independent FAIL; the verdict is accepted.
+The latest revision 3 PASS WITH CONDITIONS is accepted as the basis for targeted
+remediation; the restricted BYOA architecture is frozen. **Phase 1 remains blocked**
+until focused verification, effective repository enforcement and the owner's
+transition approval are recorded. Do not infer settings from workflow files.
 
-### Branch protection for `main` (recommended; not yet applied)
+## Phase A — proposed main protections
 
-These settings are *proposals*. Nothing has been changed in GitHub; the owner
-applies them after review.
+No GitHub settings were changed or verified by revision 3. The owner must explicitly
+authorize application and verification of these settings. Record actual evidence
+in [repository-enforcement.md](docs/security/repository-enforcement.md).
 
-| Setting | Value | Why |
-|---|---|---|
-| Require a pull request before merging | On | All changes go through CI and leave a review record |
-| Required approvals | **0** | GitHub does not let authors approve their own PRs; requiring ≥1 would permanently block the sole maintainer |
-| Require review from Code Owners | **Off** | Same reason; turned on in Phase B |
-| Required status checks | `CI required`, `Security required`, `CodeQL required` | The gate jobs fail closed when any job fails, is skipped, or is cancelled |
-| Require branches to be up to date | On | Checks run against the merged result |
-| Block force pushes and deletion of `main` | On | Protects history and the audit trail of changes |
-| Require linear history | On | Simple, reviewable history |
-| Do not allow bypassing the above settings | On (include administrators) | Required checks must apply to the maintainer too |
+| Setting | Required proposal |
+|---|---|
+| Pull requests | Required, including maintainer changes |
+| Approvals / code owners | 0 required approvals; mandatory Code Owner review off while sole maintainer, because authors cannot approve themselves |
+| Required workflow gates | CI required, Security required, CodeQL required; expected GitHub Actions source where configurable |
+| CodeQL vulnerability results | Separately require CodeQL code-scanning results: High+ security alerts and Errors block merge; analysis success alone is insufficient |
+| Freshness | Require up-to-date merged-result checks |
+| History | Block force pushes/deletion of main; linear history |
+| Bypass | No bypass, including administrators |
 
-If a required check is broken by something outside the repository (e.g. a GitHub
-service outage), the maintainer may temporarily relax protection as repository
-admin, but must open an issue first stating why, merge only the blocked change, and
-restore protection immediately. Never relax protection to merge a change whose own
-checks fail.
+The three custom gates test dependency-job execution. They do not establish clean
+CodeQL findings, and they cannot authenticate workflows/tests modified by a PR.
+Use a CodeQL scanning ruleset with explicit thresholds, or the actual observed
+CodeQL vulnerability-results check with equivalent enforcement. Verify with
+authorized synthetic cases; do not assume a particular displayed check name.
 
-Outside contributors have no write access, so their PRs can only be merged by the
-maintainer, who reviews them. CODEOWNERS still requests the maintainer's review
-automatically.
+All current job/check names must be unique, including expanded matrix checks.
+Tests guard declared names; actual emitted checks must also be inspected.
+Pending, missing or skipped mandatory results are not acceptable merge evidence.
 
-Also recommended: enable private vulnerability reporting, secret scanning with push
-protection, Dependabot alerts, and code scanning default settings off (the CodeQL
-workflow is used instead).
+Outside contributors have no write access; the maintainer must review their PRs.
+CODEOWNERS requests review but, with required-owner review off, does not enforce
+an independent approval. Document this limitation honestly for every contributor.
 
-### Compensating controls for self-merged changes
+Private vulnerability reporting, secret-scanning push protection, Dependabot
+alerts and advanced CodeQL analysis are also recommended. Actual availability
+and configuration require owner verification; this document does not enable them.
 
-For PRs by the maintainer that touch security-sensitive paths (listed in
-`.github/CODEOWNERS`), before merging:
+## Security-sensitive changes
 
-1. Complete the PR template's security checklist.
-2. Run an **independent AI security review** using
-   [`docs/security/independent-review.md`](docs/security/independent-review.md), with a
-   different provider from the one that helped write the change where practical, and
-   record the outcome in the PR.
-3. Wait for all three gate checks to pass; never merge on pending or skipped checks.
-4. Do not merge security-sensitive changes on the same day they were written unless
-   they fix an actively exploited issue.
+For changes to paths covered by .github/CODEOWNERS:
 
-These are self-enforced. They reduce, but do not replace, independent review. This
-residual risk is recorded as accepted in
-[`docs/security/phase0-security-review.md`](docs/security/phase0-security-review.md) §12.
+1. Complete the PR security checklist and map relevant invariants/tests.
+2. Review workflow, dependency, collection and agent-configuration changes as code.
+3. Obtain an independent AI review using the disposable inert-snapshot
+   [procedure](docs/security/independent-review.md), with a different provider
+   where practical. Record the raw result and exact reviewed revision.
+4. Wait for all required execution and vulnerability-result checks on the current
+   revision. A green custom CodeQL gate is not enough.
+5. Do not merge security-sensitive changes the day they are written unless fixing
+   an actively exploited issue. This and AI review remain self-enforced.
 
-## Phase B — two or more maintainers
+A service outage is not grounds to weaken a failing change's protections. Any
+temporary admin relaxation needs an issue stating the cause, explicit owner
+authorization, narrowly bounded use and immediate restoration. It invalidates
+any claim that protections were continuously enforced during that window.
 
-Triggered when a second person is granted maintainer (write) access. Within one week:
+## Phase B — a second maintainer
 
-1. Add the new maintainer to `.github/CODEOWNERS` for security-sensitive paths
-   (`/.github/`, `/tests/security/`, `/tests/conftest.py`, `/docs/security/`,
-   `/docs/specs/`, `/pyproject.toml`, `/uv.lock`, governance files).
-2. Change branch protection:
-   - Required approvals: **1**.
-   - Require review from Code Owners: **On**.
-   - Dismiss stale approvals when new commits are pushed: **On**.
-   - Require approval of the most recent reviewable push: **On** (prevents an author
-     from pushing after approval).
-   - Require conversation resolution: **On**.
-3. Remove the "independent AI review" requirement as a *substitute* for human review
-   (it may remain as an additional check).
-4. Record the change as an ADR.
+Within one week of granting another maintainer write access:
 
-Emergency fixes in Phase B: a maintainer may merge with one approval from any other
-maintainer; there is no admin bypass.
+1. Add independent owners for governance, workflows, tests, dependencies and design.
+2. Require one approval and Code Owner review; dismiss stale approvals, require
+   approval of the latest reviewable push and resolve conversations.
+3. Keep checks, vulnerability-result thresholds and no-bypass protections.
+4. Record the transition in an ADR. AI review remains supplementary.
 
-## Decision making
+## Decisions and publication
 
-- Architecture and security-relevant decisions are recorded as ADRs (`docs/adr/`).
-- Until Phase B the maintainer decides; after Phase B, security-sensitive ADRs need
-  agreement from at least two maintainers.
+Record security/architecture decisions in ADRs. The revision 3 scope is frozen;
+no deferred capability is activated by its old design. The exact settings and
+separate configuration/behavioral evidence checklist are in
+`docs/security/repository-enforcement.md`.
 
-## Releases and publishing
-
-No packages, images, or releases are published, and no repository settings are
-changed, without an explicit decision by the maintainer.
+No push, PR creation/merge, release, publishing or repository-settings change is
+authorized merely by this document. Those require explicit human authorization.

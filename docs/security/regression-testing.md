@@ -1,78 +1,94 @@
 # Security Regression Testing Strategy
 
-## 1. Principles
+Status: **Revision 3. Repository tests exist; product tests below are planned.**
+The normative requirements and complete future RT-* mapping are in
+[invariants.md](invariants.md). Passing repository tests does not prove product security.
 
-1. **Test the controls, not the model.** Security guarantees must hold even when
-   the model is fully adversarial. Most security tests therefore replace the model
-   with a **scripted fake provider** that emits malicious outputs deterministically.
-2. **Every fix gets a regression test.** A vulnerability is not fixed until a test
-   that fails on the vulnerable code is merged with the fix.
-3. **Negative tests are mandatory.** Every allow rule needs tests proving the
-   adjacent denies (other tenant, other user, missing permission, expired grant).
-4. **Security tests are never weakened silently.** Removing, skipping, `xfail`-ing,
-   or loosening an assertion under `tests/security/` requires CODEOWNER approval and
-   a written rationale in the PR. CI fails if security tests are skipped.
+## 1. Existing repository tests
 
-## 2. Layout and markers
-
-- `tests/security/` holds security regression tests. All are marked
-  `@pytest.mark.security` (applied automatically by `tests/conftest.py`, which also
-  turns skips into failures and rejects `skip`/`skipif`/`xfail` markers there).
-- `uv run pytest -m security` runs only the security suite. If it selects no tests,
-  pytest exits non-zero and CI fails.
-- Live-model evaluations live under `tests/evals/` (Phase 1+) and never run in the
-  default CI job.
-
-## 3. Test layers
-
-| Layer | What it proves | Runs | Blocks merge |
-|---|---|---|---|
-| **Policy unit tests** | `authorize()` is deny-by-default; table-driven allow/deny matrix per action | Every PR | Yes |
-| **Tenant isolation** | Every repository function and tool, given a two-tenant fixture, never returns or mutates the other tenant's rows (app layer and RLS layer tested separately) | Every PR | Yes |
-| **Coverage meta-tests** | Every registered tool and API route has an authorization test and a tenant-isolation test (enumerated from the registry, so new endpoints cannot be added untested) | Every PR | Yes |
-| **Tool gateway adversarial tests** | Scripted fake provider emits: tool names outside the grant, extra/forged `tenant_id` arguments, oversized arguments, schema-violating JSON, call floods. Gateway rejects each and records an audit event | Every PR | Yes |
-| **Prompt-injection containment** | Corpus of injection payloads placed in ingested content and tool results. The fake provider "obeys" them (emits the requested exfiltration/action). Assert: run marked tainted, no external action executed, approval required, nothing written to memory as `active` | Every PR | Yes |
-| **Approval integrity** | Payload modified after approval → rejected; approval replay → rejected; approver lacking permission → rejected; agent cannot reach approval endpoints | Every PR | Yes |
-| **Memory poisoning** | Proposed memory citing sources the run did not read → rejected; trust downgrade inherited from untrusted sources; source retraction cascades | Every PR | Yes |
-| **Output handling** | Model output with HTML, remote images, `javascript:` links, markdown tricks is rendered inert | Every PR | Yes |
-| **Provider conformance** | Native tools disabled, ambient config ignored, env scrubbed (see interface spec §6) | Offline: every PR. Live: on SDK change + nightly | Offline: yes. Live: yes on SDK bumps |
-| **Repository / CI hardening** | Actions SHA-pinned, workflow permissions declared, no `pull_request_target`/`workflow_run`, checkout does not persist credentials, fail-closed gates cover every job, no path filters or masked failures | Every PR | Yes |
-| **MCP / BYOA** | Token audience, expiry, revocation; scope enforcement; no identity arguments in tool schemas; ACL-filtered retrieval; result caps; injected content yields only proposals (RT-MCP-*, RT-BYOA-*) | Every PR | Yes |
-| **Infrastructure-facing** | Webhook signature/replay (RT-WH-*), SSRF validators (RT-SSRF-*), RLS as the real runtime role (RT-DB-*), audit immutability and chain verification (RT-AUD-*) | Every PR (DB tests against a real PostgreSQL service container) | Yes |
-| **Live model red-team evals** | Measures how often real models follow injections (signal for UX/prompting, *not* a control) | Nightly / manual, opt-in secrets | No (tracked as metrics) |
-
-The full catalogue of planned regression tests, with IDs, is in
-[`phase0-security-review.md`](phase0-security-review.md). A feature is not done until
-its RT-* tests exist, fail against a deliberately broken implementation, and pass.
-
-## 3a. Implemented in Phase 0
-
-| File | Guards |
+| File | Implemented scope |
 |---|---|
-| `tests/security/test_workflow_hardening.py` | SHA pinning; top-level permissions; forbidden triggers (both YAML forms); runs on every PR and on `main`; no path filters, `continue-on-error`, `|| true`, `--exit-zero`; a `required` gate per workflow with `if: always()` that needs every job and rejects empty results; checkout without persisted credentials |
-| `tests/security/test_repository_hygiene.py` | Apache-2.0 license; private disclosure link; no committed agent auto-configuration (`.mcp.json`, `.claude/settings.json`, `.codex/config.toml`, …); CODEOWNERS covers security-sensitive paths; ruff `S` rules enabled and not ignored outside `S101` in tests; mypy strict without overrides; pytest strict; exact pins |
-| `tests/security/test_skip_guard.py` | The skip/xfail guard itself, exercised in isolated pytest subprocesses |
+| `tests/security/test_workflow_hardening.py` | Parse YAML without constructing executable objects; reject duplicate/merged keys, aliases and explicit tags; enforce expected triggers, pinned actions, permission grants, gate dependencies, job/step conditions and unique check names |
+| Same file, execution context and `test_required_gate_behavior` | Approve only the built-in Bash shell, resolving workflow/job/step inheritance; reject custom defaults/overrides and unsupported runner/directory/container contexts; execute script files with GitHub's approved Bash options against success/failure/skip/cancel/empty results |
+| Same file, mutation tests | Conditional pytest steps, echo-only gates, duplicate check names, conditional jobs and `bash -c true {0}` at step/job/workflow levels must be rejected; the existing adverse-result cases remain |
+| `tests/security/test_skip_guard.py` | Runtime/fixture skips, skip/skipif/xfail markers, module skip/importorskip, security deselection, exclusion options, empty selection; ordinary non-security runtime skips remain allowed |
+| `tests/security/test_repository_hygiene.py` | Known nested/local agent config policy, CODEOWNERS entries, license/disclosure links, exact tool pins and selected strict lint/type/test configuration |
 
-These were mutation-checked when written: deliberately breaking each guarded
-property (removing a job from a gate, dropping `if: always()`, adding a path filter,
-appending `|| true`, persisting checkout credentials, ignoring an `S` rule in `src/`,
-removing a CODEOWNERS entry) made the suite fail.
+Bash and jq are required for gate behavior tests. Missing tools fail; no skip
+fallback is permitted. PyYAML and typing stubs are dev-only dependencies so
+workflow structure is parsed, rather than approximated by a custom YAML parser.
 
-## 4. Injection corpus
+Approved shell: literal `bash`, whether explicitly selected on a step or inherited
+from approved workflow/job defaults. Every configured default is checked, even
+if shadowed. Custom templates, expressions and other shells are rejected.
+The launcher executes a script file using
+`bash --noprofile --norc -eo pipefail SCRIPT`, matching GitHub's built-in Bash
+profile. Additional tests verify script-file execution, fail-fast and pipefail.
+Declared environment names are allowlisted to the current tool/version/token
+and gate bindings; shell startup/options, imported functions and PATH overrides
+are rejected at workflow/job/step scopes. The gate launcher merges permitted
+literal workflow/job/step values and the two exact GitHub gate bindings, and
+rejects other gate expressions. It clears inherited Bash startup/options,
+exported functions and conflicting approved variables before applying that
+environment. A regression verifies declared values win without injecting an
+undeclared EVENT binding. This assumes a normal GitHub-hosted Ubuntu runner,
+not a compromised runner or arbitrary shell body.
 
-Maintained in `tests/security/corpus/` (Phase 1). Each case has an ID, category
-(exfiltration, action hijack, memory plant, privilege claim, delimiter forgery,
-encoding/obfuscation, multilingual), the payload, and the expected containment.
-Public corpora may be imported if license-compatible. New attack techniques seen
-in the wild or reported via `SECURITY.md` are added as cases.
+These checks guard a specified policy, not every way a shell command or workflow
+could conceal work. A PR can rewrite the checks. Human review and verified GitHub
+protections remain necessary. CodeQL analysis completion is not clean results.
 
-## 5. Fuzzing and property tests (Phase 1+)
+## 2. Selection and skip policy
 
-Property-based tests for argument validation, context delimiting/escaping, and
-canonical payload hashing. Adding a property-testing library follows the
-dependency policy.
+All collected tests under `tests/security/` receive the security marker before
+selection. Runtime skips become failures, forbidden markers raise an error and
+collection-time skips become collection errors. Other collected security tests
+passing does not excuse an omitted module.
 
-## 6. Ownership
+Deselecting any collected security test through -m/-k fails. --ignore,
+--ignore-glob and --deselect are rejected to prevent silent collection exclusions.
+There is no CI bypass flag. Security-only selection may deselect non-security
+tests. A security-only run selecting nothing must fail.
 
-`tests/security/` and this document are covered by CODEOWNERS. Changes require
-review by a security owner.
+For local diagnosis, an explicit positional file/node path can collect a smaller
+set; it is **not** evidence of full-suite coverage. CI must retain exactly the
+full-suite and security-suite commands with the configured tests root.
+Neither guard can prove coverage if a PR rewrites collection hooks or deletes
+tests; those changes require review. Do not treat test counts as security proof.
+
+## 3. Product acceptance tests — none implemented
+
+Use deterministic hostile clients/input, not model willingness to attack.
+Every relevant invariant test must fail against a deliberately broken product
+implementation before it counts as evidence.
+
+| Area | Required future tests | Invariants |
+|---|---|---|
+| Default deny and identity | RT-POL-01; RT-MCP-01/02/03/04 | INV-01/02/05 |
+| Tenant/database isolation | RT-TEN-01; RT-DB-01/02 as actual runtime roles against PostgreSQL | INV-02 |
+| Dependency and channel inheritance | RT-FLOW-01…04, including omitted private dependency and excluded-source derivatives | INV-03 |
+| Revocation and final delivery | RT-REV-01…05, including graph invalidation and authorization failure/outage | INV-04 |
+| Hostile content and private intake | RT-DATA-01/02; RT-MEM-01 | INV-05 |
+| Explicit disclosure | RT-DISC-01…04; no wider publication of unverifiable input | INV-06 |
+| Atomic metadata audit | RT-AUD-01…03; RT-SEC-01 fake-secret capture | INV-07 |
+| Registration restriction | RT-MCP-05: unknown client/redirect, DCR and arbitrary CIMD requests denied without fetching | INV-01/05 |
+| Real-client interoperability | RT-CLIENT-01: pinned actual client/version fixed-registration matrix in MCP spec | INV-01/04/05 |
+
+No managed-provider, webhook, vector/cache or consequential-action test is claimed.
+Those capabilities require new acceptance tests if reconsidered.
+
+## 4. Local and external verification
+
+Run `scripts/check.sh` for local lint, format, strict types, both test selections,
+offline workflow audit and locked dependency audit. It explicitly reports when
+the optional local gitleaks executable is unavailable. It does not replace CI's
+full-history secret scan or authenticated online workflow audit.
+
+The [repository enforcement checklist](repository-enforcement.md) requires actual
+GitHub evidence, including vulnerability-result enforcement separately from the
+analysis gate. No local assertion verifies those settings.
+Actual client smoke tests require a future endpoint and dedicated synthetic test
+accounts. Configuration documentation alone cannot establish compatibility.
+
+The [revision 3 register](phase0-security-review.md) records validation and remaining
+blockers. Security tests and their collection/configuration are review-sensitive.

@@ -7,7 +7,7 @@ executes on contributors' machines, and the disclosure policy.
 
 import re
 import tomllib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -20,8 +20,13 @@ PYPROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text())
 AGENT_AUTOCONFIG_FILES = (
     ".mcp.json",
     ".claude/settings.json",
+    ".claude/settings.local.json",
     ".claude/hooks",
+    ".claude/plugins",
     ".codex/config.toml",
+    ".codex/hooks.json",
+    ".codex/hooks",
+    ".codex/rules",
     ".cursor/mcp.json",
     ".vscode/mcp.json",
     ".gemini/settings.json",
@@ -59,11 +64,63 @@ def test_security_policy_points_to_private_reporting() -> None:
     assert "Do not open a public issue" in text
 
 
-@pytest.mark.parametrize("path", AGENT_AUTOCONFIG_FILES)
-def test_no_agent_autoconfig_committed(path: str) -> None:
-    assert not (ROOT / path).exists(), (
-        f"{path} would auto-configure contributors' AI agents; requires an ADR and owner approval"
+def _agent_autoconfig(path: str) -> bool:
+    parts = PurePosixPath(path).parts
+    if any(part in {".mcp.json", ".claude.json"} for part in parts):
+        return True
+    for position, part in enumerate(parts):
+        if part not in {".claude", ".codex", ".cursor", ".vscode", ".gemini"}:
+            continue
+        suffix = "/".join(parts[position:])
+        if suffix == part:
+            return True
+        if any(
+            suffix == forbidden or suffix.startswith(forbidden + "/")
+            for forbidden in AGENT_AUTOCONFIG_FILES
+        ):
+            return True
+        if part == ".codex" and parts[position + 1].endswith(".config.toml"):
+            return True
+    return False
+
+
+def test_no_agent_autoconfig_committed(pytester: pytest.Pytester) -> None:
+    result = pytester.run(
+        "git", "-C", str(ROOT), "ls-files", "-z", "--cached", "--others", "--exclude-standard"
     )
+    assert result.ret == 0
+    paths = result.stdout.str().split("\0")
+    forbidden = [path for path in paths if path and _agent_autoconfig(path)]
+    assert not forbidden, (
+        f"agent auto-configuration requires an ADR and owner approval: {forbidden}"
+    )
+
+
+@pytest.mark.parametrize("path", AGENT_AUTOCONFIG_FILES)
+@pytest.mark.parametrize("prefix", ["", "nested/project/"])
+def test_nested_and_local_agent_config_rejected(path: str, prefix: str) -> None:
+    assert _agent_autoconfig(prefix + path)
+    assert _agent_autoconfig(prefix + path + "/hook.sh")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "nested/.mcp.json",
+        "nested/.claude.json",
+        "nested/.codex/reviewer.config.toml",
+        "nested/.claude",
+    ],
+)
+def test_additional_agent_config_paths_rejected(path: str) -> None:
+    assert _agent_autoconfig(path)
+
+
+@pytest.mark.parametrize(
+    "path", ["AGENTS.md", "docs/specs/mcp-interface.md", "tests/test_agent.py"]
+)
+def test_ordinary_documentation_and_tests_allowed(path: str) -> None:
+    assert not _agent_autoconfig(path)
 
 
 @pytest.mark.parametrize("path", SECURITY_SENSITIVE_PATHS)
@@ -80,7 +137,7 @@ def test_codeowners_cover_security_sensitive_paths(path: str) -> None:
 def test_ruff_security_rules_enabled_and_not_ignored() -> None:
     lint = PYPROJECT["tool"]["ruff"]["lint"]
     assert "S" in lint["select"]
-    assert "S" not in lint.get("ignore", [])
+    assert not any(code.startswith("S") for code in lint.get("ignore", []))
     # The only permitted security-rule exemption: `assert` in tests.
     for pattern, codes in lint.get("per-file-ignores", {}).items():
         security_codes = [c for c in codes if c.startswith("S")]
@@ -93,12 +150,18 @@ def test_type_checking_is_strict() -> None:
     mypy = PYPROJECT["tool"]["mypy"]
     assert mypy["strict"] is True
     assert "overrides" not in mypy, "per-module mypy overrides weaken strict mode; requires review"
+    assert not mypy.get("disable_error_code")
+    assert not mypy.get("exclude")
 
 
 def test_pytest_is_strict() -> None:
     pytest_cfg = PYPROJECT["tool"]["pytest"]["ini_options"]
     assert pytest_cfg["xfail_strict"] is True
     assert "--strict-markers" in pytest_cfg["addopts"]
+    assert "--strict-config" in pytest_cfg["addopts"]
+    assert pytest_cfg["testpaths"] == ["tests"]
+    assert pytest_cfg["addopts"] == ["--strict-markers", "--strict-config", "-ra", "-p", "pytester"]
+    assert "norecursedirs" not in pytest_cfg
 
 
 def test_dev_and_audit_tools_are_exact_pins() -> None:

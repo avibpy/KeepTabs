@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -38,8 +42,8 @@ jobs:
         with:
           category: /language:${{ matrix.language }}
 
-  # The single check branch protection requires for this workflow. GitHub treats
-  # skipped jobs as passing, so this gate fails unless every job succeeded.
+  # This gate covers analysis execution, not clean vulnerability results.
+  # Separate GitHub CodeQL result enforcement is required; see GOVERNANCE.md.
   required:
     name: CodeQL required
     if: always()

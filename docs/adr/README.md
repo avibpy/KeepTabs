@@ -3,8 +3,11 @@
 Significant decisions — especially those affecting trust boundaries, security
 controls, data handling, providers, or dependencies — are recorded here.
 
-The Phase 0 baseline decisions are D1–D17 in [`../architecture.md`](../architecture.md#14-key-decisions-and-trade-offs).
-New ADRs supersede or extend them.
+Revision 3 scope is accepted and frozen in
+[0001-revision-3-scope.md](0001-revision-3-scope.md), superseding inconsistent
+revision 2 decisions D1–D17. PASS WITH CONDITIONS is accepted for final remediation;
+Phase 0 exit still requires repository enforcement and owner approval.
+New ADRs supersede or extend the accepted baseline.
 
 ## Process
 

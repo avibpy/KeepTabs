@@ -6,20 +6,25 @@ working in this repository. Humans should follow them too.
 ## Project
 
 KeepTabs is an AI-assisted organizational coordination and memory platform. It
-is **security-critical**: it processes confidential organizational data and runs
-LLM agents that can propose real-world actions.
+is **security-critical**: its planned MVP stores confidential information for
+external, untrusted AI agents. KeepTabs does not run models or agents.
 
 Read before making non-trivial changes:
 
-- `docs/architecture.md` — integration modes, components, trust boundaries, decisions D1–D17
+- `docs/architecture.md` — revision 3 MVP scope, components and trust boundaries
+- `docs/security/invariants.md` — normative security requirements and test mapping
 - `docs/threat-model.md` — adversaries and threats
 - `docs/specs/mcp-interface.md` — external-agent (BYOA) MCP interface (MVP)
-- `docs/specs/agent-provider-interface.md` — managed-mode provider contract and invariants
+- `docs/specs/agent-provider-interface.md` — deferred risks; no supported adapters
 - `docs/security/` — security review, provider policies, supply chain, regression strategy
 - `GOVERNANCE.md` — maintainer and review policy
 
 Current phase: **Phase 0 (foundation)**. Do not implement product features unless
-the task explicitly says so.
+the task explicitly says so. The revision 3 architecture is frozen. Phase 1 is
+blocked pending focused verification, GitHub enforcement and owner approval.
+Do not introduce managed execution,
+provider keys, consequential approvals/dispatch, organization-wide ingestion,
+attachments, URL fetching, vectors or response caching for the MVP.
 
 ## Commands
 
@@ -43,20 +48,22 @@ All checks must pass before you consider a task done.
    behavior for access control. Deny by default.
 3. **Tenant and principal are bound server-side.** Never add a tool or endpoint parameter
    that lets a caller (or model) choose `tenant_id` or act-as identity.
-4. **No general-purpose agent tools.** Never give agents shell, filesystem, raw SQL,
-   arbitrary HTTP, or code execution. Provider built-in tools stay disabled.
-5. **External actions require approval.** Anything with side effects outside KeepTabs goes
-   through the Approval Service, bound to the exact payload.
-6. **Agents propose memories; they do not write facts.** Memory writes carry provenance
-   and inherited trust.
+4. **No general-purpose agent tools or execution.** No shell, filesystem, raw SQL,
+   arbitrary HTTP or provider calls through KeepTabs.
+5. **External actions and consequential approvals are deferred.** No executor or approval
+   service is an MVP capability. Browser sessions do not prove human presence.
+6. **External submissions are private and untrusted.** Claimed citations are not complete
+   provenance or authority. Keep server-observed dependencies separate.
 7. **Every state change is audited** with actor, inputs, and provenance.
 8. **No secrets or real data in the repo.** Use obviously fake values in tests.
-9. **Derived data is never more visible than its sources.** Memories and summaries carry
-   the intersection of their sources' reader sets.
+9. **Enforce transitive restrictions using current authorization.** Inherit reader,
+   sensitivity and delivery-channel restrictions; unknown/stale authority denies disclosure.
+   Invalidate descendants on source changes. Unverifiable BYOA input stays private;
+   broader disclosure requires separate explicit authority, never a citation or confirmation.
 10. **Never handle users' provider credentials or drive their agents.** KeepTabs does not
     collect or relay claude.ai/ChatGPT credentials, and never launches or schedules a
-    user's agent. Managed mode uses organization API keys only
-    (`docs/security/provider-policies.md`).
+   user's agent. The MVP requires no provider API keys; managed mode is deferred
+   (`docs/security/provider-policies.md`).
 11. **External agents are untrusted clients**, even when local. No MCP tool may approve,
     administer, or accept identity arguments.
 

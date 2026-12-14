@@ -14,6 +14,7 @@ below exists to keep it that way.
 ## Development setup
 
 Requirements: [uv](https://docs.astral.sh/uv/) (it installs the right Python).
+Gate behavior tests also require Bash and jq. Missing verification tools fail tests.
 
 ```sh
 uv sync --locked
@@ -49,8 +50,11 @@ LICENSE, NOTICE     Apache-2.0
   raise it separately.
 - Changes to security-sensitive paths (see `.github/CODEOWNERS`) need CODEOWNER review.
   See [GOVERNANCE.md](GOVERNANCE.md) for how this works while there is one maintainer.
-- Do not commit agent auto-configuration (`.mcp.json`, `.claude/settings.json`,
-  `.codex/config.toml`, …); it would run on other contributors' machines. CI rejects it.
+- Phase 1 remains blocked pending independent revision 3 review and verified
+  repository enforcement. Follow the reduced scope and `docs/security/invariants.md`.
+- Do not commit agent auto-configuration, including nested and local settings
+  (`.mcp.json`, `.claude/settings.local.json`, `.codex/config.toml`, …).
+  Known-path checks are defense in depth, not a safe-execution guarantee.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages
   (`feat:`, `fix:`, `docs:`, `chore:`, `security:`...).
 

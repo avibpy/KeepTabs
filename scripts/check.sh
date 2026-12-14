@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the same checks as CI (except CodeQL and dependency review, which run on GitHub).
+# Local checks exclude CodeQL, dependency review and authenticated online workflow audits.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

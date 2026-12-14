@@ -11,5 +11,5 @@ same rules. Read it fully before making changes.
 - Do not add MCP servers, hooks, or permission allowlists to project settings
   (`.claude/settings.json`) without explicit human approval; those change what agents
   in this repository can do.
-- When working on provider adapters, remember that the Claude Agent SDK *is* the
-  thing being sandboxed: see `docs/specs/agent-provider-interface.md` §3–4.
+- Managed execution and provider adapters are deferred. Do not add an agent SDK
+  or runtime to address future risks; see `docs/specs/agent-provider-interface.md`.
