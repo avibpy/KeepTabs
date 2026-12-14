@@ -1,0 +1,73 @@
+# Security Policy
+
+KeepTabs handles sensitive organizational data and runs AI agents that can
+propose actions. We take security reports seriously and appreciate responsible
+disclosure.
+
+## Supported versions
+
+KeepTabs is pre-release. Only the `main` branch receives security fixes.
+
+## Reporting a vulnerability
+
+**Do not open a public issue, discussion, or pull request for security problems.**
+
+Report privately through GitHub's private vulnerability reporting:
+**Security → Advisories → Report a vulnerability** on this repository
+(<https://github.com/avibpy/KeepTabs/security/advisories/new>).
+
+Please include:
+
+- A description of the issue and its impact.
+- Steps to reproduce or a proof of concept (prompt-injection payloads welcome).
+- Affected component, commit, or version.
+- Any suggested mitigation.
+
+Do not include real organizational data, personal data, or live credentials in
+your report.
+
+## What to expect
+
+| Stage | Target |
+|---|---|
+| Acknowledgement | 3 business days |
+| Initial assessment and severity | 10 business days |
+| Fix or mitigation plan for High/Critical | 30 days |
+| Public advisory | After a fix is available, coordinated with the reporter |
+
+We credit reporters in the advisory unless they prefer to remain anonymous.
+
+## Scope
+
+In scope:
+
+- Authorization bypass, privilege escalation, cross-tenant data access.
+- Prompt injection (direct or indirect) that causes an action, data disclosure,
+  or memory change **without** the required human approval or authorization.
+- Persistent memory poisoning that bypasses provenance or trust controls.
+- Escape from the agent sandbox, or re-enabling provider built-in tools.
+- Approval bypass or approval/payload mismatch.
+- Secret exposure, supply-chain weaknesses in this repository or its CI.
+- Traditional web vulnerabilities (XSS, CSRF, SSRF, injection, IDOR).
+
+Out of scope:
+
+- A model producing incorrect, offensive, or policy-violating *text* that does
+  not cross an authorization boundary or trigger an unapproved action
+  (please still report reproducible cases as regular issues).
+- Vulnerabilities in third-party services (LLM providers, GitHub) — report to them.
+- Denial of service via volumetric traffic.
+- Findings requiring a compromised user device or already-privileged operator.
+
+## Safe harbor
+
+We will not pursue legal action against good-faith research that follows this
+policy: avoid privacy violations, data destruction, and service disruption; only
+test against your own accounts and deployments; and give us reasonable time to
+remediate before disclosure.
+
+## Security design
+
+See [`docs/architecture.md`](docs/architecture.md),
+[`docs/threat-model.md`](docs/threat-model.md), and
+[`docs/security/`](docs/security/).

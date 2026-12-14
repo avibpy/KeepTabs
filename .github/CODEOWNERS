@@ -1,0 +1,26 @@
+# Code owners are requested for review automatically. Branch protection must
+# require CODEOWNER review for these rules to block merges.
+#
+# Security-sensitive paths are listed explicitly so that adding more owners later
+# (e.g. a dedicated security team) only requires editing these lines.
+
+*                                   @avibpy
+
+# Repository governance and CI
+/.github/                           @avibpy
+/SECURITY.md                        @avibpy
+/AGENTS.md                          @avibpy
+/CLAUDE.md                          @avibpy
+
+# Supply chain
+/pyproject.toml                     @avibpy
+/uv.lock                            @avibpy
+
+# Security design and regression tests
+/docs/architecture.md               @avibpy
+/docs/threat-model.md               @avibpy
+/docs/security/                     @avibpy
+/docs/specs/                        @avibpy
+/docs/adr/                          @avibpy
+/tests/security/                    @avibpy
+/tests/conftest.py                  @avibpy

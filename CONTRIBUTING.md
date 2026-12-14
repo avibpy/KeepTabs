@@ -1,0 +1,72 @@
+# Contributing to KeepTabs
+
+Thanks for your interest. KeepTabs is security-critical software; the process
+below exists to keep it that way.
+
+## Before you start
+
+- Read `docs/architecture.md` and `docs/threat-model.md`.
+- For anything beyond a small fix, open an issue first to discuss the approach.
+- Changes to architecture, trust boundaries, or security controls need an ADR
+  (`docs/adr/`).
+- Security vulnerabilities: follow [SECURITY.md](SECURITY.md). Never open a public issue.
+
+## Development setup
+
+Requirements: [uv](https://docs.astral.sh/uv/) (it installs the right Python).
+
+```sh
+uv sync --locked
+scripts/check.sh
+```
+
+## Repository layout
+
+```
+.github/            CI workflows, CODEOWNERS, templates, Dependabot
+docs/
+  architecture.md   Components, trust boundaries, decisions
+  threat-model.md   Assets, adversaries, threats, residual risks
+  adr/              Architecture decision records
+  specs/            Interface specifications
+  security/         Supply-chain policy, security testing strategy
+scripts/            Developer scripts (check.sh)
+src/keeptabs/       Application package
+tests/              Tests
+  security/         Security regression tests (never skipped)
+AGENTS.md           Instructions for AI coding agents (and humans)
+CLAUDE.md           Claude Code entry point (imports AGENTS.md)
+SECURITY.md         Vulnerability disclosure policy
+```
+
+## Pull requests
+
+- One logical change per PR. Keep PRs small.
+- Fill in the PR template completely, including the security checklist.
+- All CI checks must pass. Do not disable or weaken checks; if one is wrong,
+  raise it separately.
+- Changes to security-sensitive paths (see `.github/CODEOWNERS`) need CODEOWNER review.
+- Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages
+  (`feat:`, `fix:`, `docs:`, `chore:`, `security:`...).
+
+## AI-assisted contributions
+
+AI-assisted contributions are welcome. The human submitting the PR is responsible
+for every line: you must understand and be able to explain the change. AI agents
+must follow [AGENTS.md](AGENTS.md).
+
+## Tests
+
+- Every behavior change has tests. Every security fix has a regression test that
+  fails without the fix.
+- Tests use synthetic data only. Never use real organizational data or credentials.
+- See `docs/security/regression-testing.md` for the security test strategy.
+
+## Dependencies
+
+See `docs/security/supply-chain.md`. New dependencies need written justification.
+
+## License
+
+A license has not yet been selected. Until one is added, contributions cannot be
+accepted. <!-- TODO(owner): choose a license (e.g. Apache-2.0) and add LICENSE. -->
