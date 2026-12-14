@@ -53,13 +53,36 @@ within days). Security updates bypass cooldown.
 
 ## 4. Automated checks (CI)
 
-| Check | Tool | Blocks merge? |
+| Check | Tool | Gate |
 |---|---|---|
-| Known-vulnerable Python packages | `pip-audit` against the locked requirements | Yes |
-| New dependencies with vulnerabilities or disallowed licenses | `actions/dependency-review-action` | Yes (high+ severity) |
-| Secrets in diff/history | `gitleaks` | Yes |
-| Static analysis | CodeQL (Python, Actions), `ruff` security rules | Yes |
-| Workflow misconfiguration | `zizmor` | Yes |
+| Known-vulnerable Python packages | `pip-audit` against the locked requirements | `Security required` |
+| New dependencies with known vulnerabilities (PRs) | `actions/dependency-review-action` | `Security required` (high+ severity) |
+| Secrets in full history | `gitleaks` | `Security required` |
+| Workflow misconfiguration, impostor commits | `zizmor` (online audits) | `Security required` |
+| Static analysis | CodeQL (Python, Actions) | `CodeQL required` |
+| Lint incl. security rules, types, tests | `ruff`, `mypy`, `pytest` | `CI required` |
+
+Checks block merging only once branch protection requires the three gate checks
+(see `GOVERNANCE.md`); this has not been configured yet. License policy checks are
+not automated yet; licenses are reviewed manually per §2.
+
+### Fail-closed behavior
+
+A mandatory check that cannot run must fail, never pass:
+
+- Each workflow ends in a `required` gate job (`if: always()`) that fails unless every
+  job reports `success`. Skipped, cancelled, or failed jobs fail the gate (GitHub
+  otherwise treats skipped jobs as passing). The only permitted skip is
+  `dependency-review` outside pull requests.
+- No path filters, `continue-on-error`, `|| true`, or exit-code suppression flags
+  (enforced by `tests/security/test_workflow_hardening.py`).
+- Tool behavior verified on 2026-12-14: `pip-audit --strict` exits non-zero when the
+  vulnerability service is unreachable; `zizmor` exits non-zero on GitHub API errors,
+  but silently runs offline without a token, so the workflow refuses to run it
+  without `GH_TOKEN`; the gitleaks download fails on checksum mismatch; `pytest -m
+  security` fails if no tests are selected.
+- Commits with `[skip ci]` produce no gate results; required checks then stay pending
+  and block merging.
 
 ## 5. Updates
 

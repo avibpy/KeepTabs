@@ -3,9 +3,14 @@
 Status: **Proposed (Phase 0)**. Normative keywords (MUST, MUST NOT, SHOULD) follow
 RFC 2119.
 
-## 1. Goals
+Scope: **managed mode** — agent runs that KeepTabs itself executes. This mode is
+optional and follows the MVP's external-agent (BYOA) mode, specified in
+[`mcp-interface.md`](mcp-interface.md). Both modes share the same Tool Gateway,
+Policy Engine, approvals, memory rules, and audit.
 
-- Let KeepTabs use Claude (Claude Agent SDK) and OpenAI (Codex or OpenAI API)
+## 1. Goals (managed mode)
+
+- Let KeepTabs use Claude (Claude Agent SDK) and OpenAI (Codex, or the OpenAI API)
   interchangeably, selected per tenant or per task.
 - Keep provider-specific types, configuration, and failure modes out of core code.
 - Make the provider a **pure reasoning component**: it receives context and tool
@@ -162,7 +167,9 @@ An adapter MUST:
    directory. Environment MUST be scrubbed to an explicit allowlist.
 3. **Hold no credentials** other than the provider API key (target: none, via an
    egress proxy). It MUST NOT receive DB credentials, connector tokens, or the
-   run token's signing key.
+   run token's signing key. Provider credentials MUST be organization-owned **API
+   keys**; consumer subscription logins (claude.ai, ChatGPT) MUST NOT be used in
+   managed mode (see [`../security/provider-policies.md`](../security/provider-policies.md) P2–P4).
 4. **Not decide authorization.** Adapters MUST NOT filter, approve, or deny tool
    calls on security grounds; that happens in the Tool Gateway. (Adapters MAY
    reject calls to tool names not in `request.tools` as a defense-in-depth
@@ -191,22 +198,36 @@ These are starting points; verify against the pinned SDK version at
 implementation time and encode each one as a conformance test.
 
 **Claude Agent SDK**
+- Authenticate with an API key only.
 - Restrict the available tool set to the gateway-proxied tools only and
   explicitly disallow all built-in tools.
 - Configure no setting sources so filesystem settings and `CLAUDE.md` are not
-  loaded.
+  loaded. This matters doubly because headless/SDK runs connect project MCP servers
+  without prompting (provider-policies A5).
 - Use a permission callback that denies any tool not in the grant (second layer).
 - Register gateway tools via an in-process MCP server whose handlers only call
   `ToolBridge.invoke` over RPC; handlers MUST NOT touch the database directly.
 - Set `cwd` to the empty per-run directory; set `max_turns`.
 
-**OpenAI / Codex** — see §7 for the open decision.
-- If Codex is used: sandbox mode read-only, network disabled, approval policy
-  that never auto-runs commands, empty working directory, no user config
-  (`CODEX_HOME` pointed at an empty per-run directory), gateway tools via MCP only,
-  inside an OS-level sandbox (container) because Codex can still execute
-  read-only shell commands.
-- If the OpenAI API is used directly: function tools only; no hosted tools.
+**Codex (supported provider)** — options verified 2026-12-14 (provider-policies O7):
+- Authenticate with `CODEX_API_KEY` only.
+- Sandbox `read-only`; network access off; approval policy `never` (no escalation
+  path exists, so nothing waits on a human inside the sandbox).
+- Disable command execution (`features.shell_tool = false`), web search
+  (`web_search = "disabled"`), and image viewing (`features.view_image = false`).
+- `--ignore-user-config`, `--ignore-rules`, `--ephemeral`; empty per-run working
+  directory so no project config or project MCP servers are loaded (project MCP
+  servers can run commands *outside* the Codex sandbox).
+- Gateway tools exposed via a single KeepTabs MCP server configured per run.
+- **Container required regardless:** Codex is built to execute commands and the file
+  patch tool has no verified disable switch, so the OS sandbox (non-root, read-only
+  root FS, empty writable tmp, egress allowlist) is the backstop, not an option.
+- The conformance suite (§6) MUST verify that shell and file-write attempts produce
+  no execution or change; if the pinned Codex version cannot disable shell, the
+  adapter reports `native_tools_disabled = False` and core refuses to use it.
+
+**OpenAI API (alternative)** — function tools only; no hosted tools. Usable where a
+tenant prefers no agent harness at all.
 
 ## 5. Error codes
 
@@ -234,12 +255,17 @@ responses) and in an opt-in live job:
 
 SDK version bumps MUST re-run the live conformance job before merge.
 
-## 7. Open decision: OpenAI integration path
+## 7. Decision: OpenAI integration path
 
-| Option | Pros | Cons |
+**Decided (owner, 2026-12-14): Codex is a supported managed-mode provider.** The
+OpenAI API with function tools remains available as an alternative adapter.
+
+| Adapter | Status | Conditions |
 |---|---|---|
-| **A. Codex SDK/CLI** | Parity with Claude Agent SDK as an "agent harness"; strong agentic loop | Built around shell execution; read-only sandbox still runs commands; larger attack surface; heavier runtime (CLI subprocess) |
-| **B. OpenAI Responses API with function tools** (recommended) | No built-in shell; minimal surface; the app already owns the agent loop | We implement the loop for this provider (small); not "Codex" branding |
+| Claude Agent SDK | Supported | §3 invariants, §4 hardening, conformance suite |
+| Codex | Supported | Same, plus mandatory container and verified shell disable; disabled per tenant by default until the conformance suite passes on the pinned version |
+| OpenAI API (function tools) | Optional alternative | §3 invariants |
 
-Recommendation: **B** for production, keeping A behind a disabled-by-default flag
-only if a Codex-specific capability is needed. Requires owner decision.
+Residual risk: Codex is designed around command execution, so its attack surface is
+larger than a plain API adapter even when hardened. Accepted on the basis of the
+container backstop and fail-closed guarantees.

@@ -3,7 +3,7 @@
 Significant decisions — especially those affecting trust boundaries, security
 controls, data handling, providers, or dependencies — are recorded here.
 
-The Phase 0 baseline decisions are D1–D11 in [`../architecture.md`](../architecture.md#10-key-decisions-and-trade-offs).
+The Phase 0 baseline decisions are D1–D17 in [`../architecture.md`](../architecture.md#14-key-decisions-and-trade-offs).
 New ADRs supersede or extend them.
 
 ## Process

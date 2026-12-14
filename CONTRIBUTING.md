@@ -36,7 +36,9 @@ tests/              Tests
   security/         Security regression tests (never skipped)
 AGENTS.md           Instructions for AI coding agents (and humans)
 CLAUDE.md           Claude Code entry point (imports AGENTS.md)
+GOVERNANCE.md       Maintainers, branch protection, review policy
 SECURITY.md         Vulnerability disclosure policy
+LICENSE, NOTICE     Apache-2.0
 ```
 
 ## Pull requests
@@ -46,6 +48,9 @@ SECURITY.md         Vulnerability disclosure policy
 - All CI checks must pass. Do not disable or weaken checks; if one is wrong,
   raise it separately.
 - Changes to security-sensitive paths (see `.github/CODEOWNERS`) need CODEOWNER review.
+  See [GOVERNANCE.md](GOVERNANCE.md) for how this works while there is one maintainer.
+- Do not commit agent auto-configuration (`.mcp.json`, `.claude/settings.json`,
+  `.codex/config.toml`, …); it would run on other contributors' machines. CI rejects it.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages
   (`feat:`, `fix:`, `docs:`, `chore:`, `security:`...).
 
@@ -68,5 +73,6 @@ See `docs/security/supply-chain.md`. New dependencies need written justification
 
 ## License
 
-A license has not yet been selected. Until one is added, contributions cannot be
-accepted. <!-- TODO(owner): choose a license (e.g. Apache-2.0) and add LICENSE. -->
+KeepTabs is licensed under the [Apache License 2.0](LICENSE). Unless you state
+otherwise, any contribution you intentionally submit is licensed under the same
+terms (Apache-2.0 §5). Only submit work you have the right to license.

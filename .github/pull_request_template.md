@@ -25,6 +25,9 @@ Answer every item. "N/A" is fine when true.
 - [ ] New or changed agent tools: narrow and typed, correct side-effect class, `external_action` routed to approval.
 - [ ] State changes emit audit events with provenance.
 - [ ] Memory writes from agents are proposals with verified source citations.
+- [ ] Derived data carries the intersection of its sources' reader sets; retrieval filters by the requesting user.
+- [ ] MCP changes: no approval/admin capability, no identity arguments, static tool metadata, scopes enforced server-side.
+- [ ] No handling of users' provider (claude.ai/ChatGPT) credentials; no code that launches or schedules a user's agent.
 - [ ] No credentials, tokens, or real organizational data in code, tests, fixtures, logs, or docs.
 - [ ] Security regression tests added or updated; none removed, skipped, or weakened.
 - [ ] Threat model / architecture docs updated if a trust boundary, tool, connector, or provider changed.

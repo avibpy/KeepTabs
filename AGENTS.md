@@ -11,10 +11,12 @@ LLM agents that can propose real-world actions.
 
 Read before making non-trivial changes:
 
-- `docs/architecture.md` — components, trust boundaries, decisions D1–D11
+- `docs/architecture.md` — integration modes, components, trust boundaries, decisions D1–D17
 - `docs/threat-model.md` — adversaries and threats
-- `docs/specs/agent-provider-interface.md` — provider contract and invariants
-- `docs/security/` — supply-chain policy and security regression strategy
+- `docs/specs/mcp-interface.md` — external-agent (BYOA) MCP interface (MVP)
+- `docs/specs/agent-provider-interface.md` — managed-mode provider contract and invariants
+- `docs/security/` — security review, provider policies, supply chain, regression strategy
+- `GOVERNANCE.md` — maintainer and review policy
 
 Current phase: **Phase 0 (foundation)**. Do not implement product features unless
 the task explicitly says so.
@@ -49,6 +51,14 @@ All checks must pass before you consider a task done.
    and inherited trust.
 7. **Every state change is audited** with actor, inputs, and provenance.
 8. **No secrets or real data in the repo.** Use obviously fake values in tests.
+9. **Derived data is never more visible than its sources.** Memories and summaries carry
+   the intersection of their sources' reader sets.
+10. **Never handle users' provider credentials or drive their agents.** KeepTabs does not
+    collect or relay claude.ai/ChatGPT credentials, and never launches or schedules a
+    user's agent. Managed mode uses organization API keys only
+    (`docs/security/provider-policies.md`).
+11. **External agents are untrusted clients**, even when local. No MCP tool may approve,
+    administer, or accept identity arguments.
 
 If a task appears to require violating an invariant, **stop and ask**. Do not find a
 workaround.

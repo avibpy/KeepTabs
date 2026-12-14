@@ -16,8 +16,10 @@
 ## 2. Layout and markers
 
 - `tests/security/` holds security regression tests. All are marked
-  `@pytest.mark.security` (applied automatically by `tests/security/conftest.py`).
-- `uv run pytest -m security` runs only the security suite.
+  `@pytest.mark.security` (applied automatically by `tests/conftest.py`, which also
+  turns skips into failures and rejects `skip`/`skipif`/`xfail` markers there).
+- `uv run pytest -m security` runs only the security suite. If it selects no tests,
+  pytest exits non-zero and CI fails.
 - Live-model evaluations live under `tests/evals/` (Phase 1+) and never run in the
   default CI job.
 
@@ -34,8 +36,27 @@
 | **Memory poisoning** | Proposed memory citing sources the run did not read → rejected; trust downgrade inherited from untrusted sources; source retraction cascades | Every PR | Yes |
 | **Output handling** | Model output with HTML, remote images, `javascript:` links, markdown tricks is rendered inert | Every PR | Yes |
 | **Provider conformance** | Native tools disabled, ambient config ignored, env scrubbed (see interface spec §6) | Offline: every PR. Live: on SDK change + nightly | Offline: yes. Live: yes on SDK bumps |
-| **Repository / CI hardening** | Actions SHA-pinned, workflow permissions declared, no `pull_request_target`, checkout does not persist credentials | Every PR | Yes |
+| **Repository / CI hardening** | Actions SHA-pinned, workflow permissions declared, no `pull_request_target`/`workflow_run`, checkout does not persist credentials, fail-closed gates cover every job, no path filters or masked failures | Every PR | Yes |
+| **MCP / BYOA** | Token audience, expiry, revocation; scope enforcement; no identity arguments in tool schemas; ACL-filtered retrieval; result caps; injected content yields only proposals (RT-MCP-*, RT-BYOA-*) | Every PR | Yes |
+| **Infrastructure-facing** | Webhook signature/replay (RT-WH-*), SSRF validators (RT-SSRF-*), RLS as the real runtime role (RT-DB-*), audit immutability and chain verification (RT-AUD-*) | Every PR (DB tests against a real PostgreSQL service container) | Yes |
 | **Live model red-team evals** | Measures how often real models follow injections (signal for UX/prompting, *not* a control) | Nightly / manual, opt-in secrets | No (tracked as metrics) |
+
+The full catalogue of planned regression tests, with IDs, is in
+[`phase0-security-review.md`](phase0-security-review.md). A feature is not done until
+its RT-* tests exist, fail against a deliberately broken implementation, and pass.
+
+## 3a. Implemented in Phase 0
+
+| File | Guards |
+|---|---|
+| `tests/security/test_workflow_hardening.py` | SHA pinning; top-level permissions; forbidden triggers (both YAML forms); runs on every PR and on `main`; no path filters, `continue-on-error`, `|| true`, `--exit-zero`; a `required` gate per workflow with `if: always()` that needs every job and rejects empty results; checkout without persisted credentials |
+| `tests/security/test_repository_hygiene.py` | Apache-2.0 license; private disclosure link; no committed agent auto-configuration (`.mcp.json`, `.claude/settings.json`, `.codex/config.toml`, …); CODEOWNERS covers security-sensitive paths; ruff `S` rules enabled and not ignored outside `S101` in tests; mypy strict without overrides; pytest strict; exact pins |
+| `tests/security/test_skip_guard.py` | The skip/xfail guard itself, exercised in isolated pytest subprocesses |
+
+These were mutation-checked when written: deliberately breaking each guarded
+property (removing a job from a gate, dropping `if: always()`, adding a path filter,
+appending `|| true`, persisting checkout credentials, ignoring an `S` rule in `src/`,
+removing a CODEOWNERS entry) made the suite fail.
 
 ## 4. Injection corpus
 

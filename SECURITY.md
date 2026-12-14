@@ -46,7 +46,11 @@ In scope:
   or memory change **without** the required human approval or authorization.
 - Persistent memory poisoning that bypasses provenance or trust controls.
 - Escape from the agent sandbox, or re-enabling provider built-in tools.
-- Approval bypass or approval/payload mismatch.
+- Approval bypass, replay, or approval/payload mismatch.
+- MCP interface issues: token audience or passthrough flaws, scope bypass, consent
+  confusion, an external agent obtaining data beyond its connection's scopes or the
+  user's source permissions.
+- Access to derived information (memories, summaries) from sources the user cannot see.
 - Secret exposure, supply-chain weaknesses in this repository or its CI.
 - Traditional web vulnerabilities (XSS, CSRF, SSRF, injection, IDOR).
 

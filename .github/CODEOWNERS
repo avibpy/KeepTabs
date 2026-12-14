@@ -1,16 +1,20 @@
-# Code owners are requested for review automatically. Branch protection must
-# require CODEOWNER review for these rules to block merges.
+# Code owners are requested for review automatically. Whether their review is
+# *required* depends on branch protection; see GOVERNANCE.md for the current
+# sole-maintainer policy and the transition to mandatory independent review.
 #
-# Security-sensitive paths are listed explicitly so that adding more owners later
-# (e.g. a dedicated security team) only requires editing these lines.
+# Security-sensitive paths are listed explicitly so that adding a second
+# maintainer or security team later only requires editing these lines.
+# tests/security/test_repository_hygiene.py fails if any of them lose an owner.
 
 *                                   @avibpy
 
 # Repository governance and CI
 /.github/                           @avibpy
 /SECURITY.md                        @avibpy
+/GOVERNANCE.md                      @avibpy
 /AGENTS.md                          @avibpy
 /CLAUDE.md                          @avibpy
+/LICENSE                            @avibpy
 
 # Supply chain
 /pyproject.toml                     @avibpy

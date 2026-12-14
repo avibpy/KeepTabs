@@ -3,6 +3,7 @@ name = "keeptabs"
 version = "0.0.0"
 description = "AI-assisted organizational coordination and memory platform."
 readme = "README.md"
+license = "Apache-2.0"
 requires-python = ">=3.12"
 # Runtime dependencies are added only via the process in docs/security/supply-chain.md.
 dependencies = []
@@ -62,7 +63,8 @@ warn_unreachable = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = ["--strict-markers", "--strict-config", "-ra"]
+# pytester (bundled with pytest) lets tests/security verify the skip guard itself.
+addopts = ["--strict-markers", "--strict-config", "-ra", "-p", "pytester"]
 xfail_strict = true
 markers = [
     "security: security regression test; must never be skipped (see docs/security/regression-testing.md)",
