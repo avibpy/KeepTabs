@@ -64,6 +64,8 @@ jobs:
           version: ${{ env.UV_VERSION }}
           enable-cache: false
       - run: uv sync --locked
+      - name: Isolated cancellation window
+        run: sleep 120
       - name: Security regression tests
         run: uv run pytest -m security
       - name: Full test suite
