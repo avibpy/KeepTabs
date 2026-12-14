@@ -1,0 +1,30 @@
+# Code owners are requested for review automatically. Whether their review is
+# *required* depends on branch protection; see GOVERNANCE.md for the current
+# sole-maintainer policy and the transition to mandatory independent review.
+#
+# Security-sensitive paths are listed explicitly so that adding a second
+# maintainer or security team later only requires editing these lines.
+# tests/security/test_repository_hygiene.py fails if any of them lose an owner.
+
+*                                   @avibpy
+
+# Repository governance and CI
+/.github/                           @avibpy
+/SECURITY.md                        @avibpy
+/GOVERNANCE.md                      @avibpy
+/AGENTS.md                          @avibpy
+/CLAUDE.md                          @avibpy
+/LICENSE                            @avibpy
+
+# Supply chain
+/pyproject.toml                     @avibpy
+/uv.lock                            @avibpy
+
+# Security design and regression tests
+/docs/architecture.md               @avibpy
+/docs/threat-model.md               @avibpy
+/docs/security/                     @avibpy
+/docs/specs/                        @avibpy
+/docs/adr/                          @avibpy
+/tests/security/                    @avibpy
+/tests/conftest.py                  @avibpy

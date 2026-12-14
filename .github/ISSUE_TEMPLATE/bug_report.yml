@@ -1,0 +1,31 @@
+name: Bug report
+description: Report a non-security bug.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security issues must be reported privately** via the link on the previous page.
+        Do not include credentials, personal data, or real organizational data.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version

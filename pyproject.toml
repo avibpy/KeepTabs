@@ -1,0 +1,73 @@
+[project]
+name = "keeptabs"
+version = "0.0.0"
+description = "AI-assisted organizational coordination and memory platform."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+# Runtime dependencies are added only via the process in docs/security/supply-chain.md.
+dependencies = []
+
+[dependency-groups]
+# Exact pins. Upgrades arrive via Dependabot and pass CI before merge.
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pyyaml==6.0.4",
+    "ruff==0.17.7",
+    "types-pyyaml==6.0.12.20261206",
+]
+# Security tooling used in CI, locked with hashes like everything else.
+audit = [
+    "pip-audit==2.10.1",
+    "zizmor==1.33.1",
+]
+
+[tool.uv]
+# Not built or installed as a package yet; tests import from src/ via pythonpath.
+# Avoids a build-backend dependency until packaging is needed.
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",   # pycodestyle, pyflakes
+    "I",             # isort
+    "B",             # bugbear
+    "S",             # bandit (security)
+    "UP",            # pyupgrade
+    "SIM",           # simplify
+    "RUF",           # ruff-specific
+    "PT",            # pytest style
+    "TID",           # tidy imports
+    "BLE",           # blind except
+    "DTZ",           # timezone-aware datetimes
+    "T20",           # no print()
+]
+
+[tool.ruff.lint.per-file-ignores]
+# assert is the pytest idiom.
+"tests/**" = ["S101"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]
+warn_unreachable = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+# pytester (bundled with pytest) lets tests/security verify the skip guard itself.
+addopts = ["--strict-markers", "--strict-config", "-ra", "-p", "pytester"]
+xfail_strict = true
+markers = [
+    "security: security regression test; must never be skipped (see docs/security/regression-testing.md)",
+]
