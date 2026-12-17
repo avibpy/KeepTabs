@@ -1,0 +1,96 @@
+# Slice 1 focused re-verification
+
+**PASS WITH CONDITIONS for the Slice 2 gate (loopback, synthetic records only)**
+
+F1, F2 and F3 are fixed in code, and the 15-minute bound is correct as written. I found no code defect that blocks adding inbox tables. Two regression gaps (V1, V2) should be closed before those records land.
+
+This was a static review, and I executed nothing. I was not given the realm file, `configure.py`, `database.py`, `oidc_helpers.py`, `web/src`, CI configuration or scan output. Statements about pinned library and Keycloak behaviour rest on documented behaviour.
+
+## Prior findings
+
+| ID | Code | Regression | Status |
+|---|---|---|---|
+| F1 | Correct | Discriminating | **Resolved** |
+| F2 | Correct | Good, with a small gap (V3) | **Resolved** |
+| F3 | Correct | Deadline and array cases are sound; size and encoding cases are not (V1) | **Resolved in code, evidence incomplete** |
+| F4 | Improved | Per-peer and forged-header cases covered | **Accepted for loopback, still gates exposure** |
+
+- **F1:** `create_session` and `manage.py` now use `FOR NO KEY UPDATE`. This is compatible with the foreign key's `KEY SHARE` lock and still conflicts with `FOR SHARE` in `resolve_session`. The test pauses logout after its session lock but before the foreign key check, so the old code would deadlock there. It covers both disablement and login replacement.
+- **F2:** `auth_time` must be a true integer, no earlier than the server-recorded start less 30 seconds, and no more than 30 seconds in the future. Removing `prompt` and `max_age` in the browser does not affect that check. Passing `max_age: 1` to Authlib only makes the claim required; the explicit comparison enforces freshness.
+- **F3:** One deadline covers both provider requests. The transport rejects encoded bodies and limits raw bytes before parsing. Parser, type, recursion and timeout failures all map to `AuthenticationFailed`.
+
+## The 15-minute bound
+
+**The implementation is sound:**
+- `create_session` stores `LEAST(now + 15m, auth_time + 15m)` and rejects null, stale or excessively future values.
+- `resolve_session` checks the deadline after acquiring its locks. No supplied runtime function updates it.
+- Sessions that existed before the migration are expired, and the column default also fails closed.
+- The 24-hour and 60-minute checks remain, although the 15-minute limit now takes effect first.
+
+**Residuals to document:**
+- If the provider clock runs ahead, the bound can reach about 15 minutes 30 seconds after actual authentication.
+- The 30-second allowance also means an SSO login completed less than 30 seconds before a new transaction can satisfy the freshness check. On a shared browser, F2's attack remains possible in that window.
+
+## Remaining issues
+
+### Close before private inbox records
+
+**V1, Low–Medium: the F3 size and encoding tests can pass without the fix**
+- **Location:** `test_auth_hardening.py:faulty_provider`, `test_faulty_provider_is_bounded_and_cannot_create_session`
+- **Problem:**
+  - The oversized body is invalid JSON, and the "gzip" body is not gzip. Both fail even without `BoundedTransport`.
+  - The fake ID token `a.b.c` guarantees failure in every mode.
+  - The 0.25-second deadline can hide the intended cause, and the JWKS modes never confirm that JWKS was requested.
+- **Required fix:**
+  - Test `BoundedTransport` directly and expect `ProviderResponseInvalid` for valid JSON over the limit, the same body chunked without `Content-Length`, and valid gzip that expands past the limit.
+  - Add a passing case at exactly 131,072 bytes.
+  - Assert that the JWKS endpoint was reached in the JWKS modes.
+  - Use the short deadline only for the drip modes.
+
+**V2, Low–Medium: the core properties of the 15-minute bound are untested**
+- **Location:** `test_auth_hardening.py:test_idp_freshness_deadline_cannot_be_extended_by_activity`
+- **Problem:** the test expires the session first and then touches it. Code that extended the deadline on activity would still pass. Nothing checks how `create_session` calculates the deadline.
+- **Required fix:**
+  - Touch a live session and assert that `reauthenticate_at` is unchanged.
+  - With `auth_time` 10 minutes old, assert that the deadline equals `auth_time + 15m`.
+  - With `auth_time` 20 seconds ahead, assert that the deadline is no later than server time plus 15 minutes.
+  - Assert that null, 15-minute-old and more-than-30-seconds-future values create no session.
+
+### Non-blocking
+
+- **V3, Low: freshness tests and API (`oidc.py:validate_identity`).**
+  - `True` and `1.5` are also stale, so they do not test the type check. Add `float(now)`.
+  - Add direct tests on both sides of `started_at - 30s`.
+  - Make `started_at` mandatory so a future caller cannot silently use the weaker default.
+  - In the Keycloak test, assert that the redirect contains `code`.
+  - Remove the unused `SIGN_IN_FRESHNESS_SECONDS`, which suggests a control that actually lives in SQL.
+- **V4, Low: cross-site pages can exhaust the callback allowance (`app.py:callback`).** The limiter runs before the state and cookie checks. Any website can trigger 12 requests a minute to the loopback callback and block sign-in. Reject requests with a missing state or login cookie first, then charge the limiter. Test that 12 cookie-less callbacks do not block a legitimate one.
+- **V5, Low: missing image may trigger a pull (`compose.yaml`).** If the local image is pruned, Compose may treat the `sha256:...` value as a registry reference. Add `pull_policy: never` to `postgres`.
+- **V6, Low: earlier recommendations still open.** The local CA has no name constraints and is not limited to SSL trust. Usage events and expired sessions have no retention policy. I could not check whether CI runs the browser tests.
+
+R1–R4 are resolved in the supplied source.
+
+## Container changes
+
+Removing `gosu` and setting `USER postgres` is reasonable, because the upstream entrypoint only needs `gosu` when started as root. The file remains in a lower image layer but is absent from the running filesystem. The topology is still two services.
+
+## Acceptance scope
+
+**Local development:** acceptable on loopback with synthetic identities and synthetic inbox records, subject to the conditions below. The Keycloak exception excludes confidential data, so **this gate does not authorize importing a real inbox, even locally.**
+
+The exception expires on **2026-12-31, 14 days from today**. It needs remediation or a fresh explicit decision by then, and should not roll over automatically. I was not given the advisory, so I have not assessed its reachability.
+
+**Production:** no assurance is given. This is not a zero-CVE result. Any non-loopback or confidential use needs a separate review, including:
+- resolution of the Java CA advisory
+- F4 under distributed sources and the chosen proxy design, since about 17 sources can still fill the 1,000-entry login cap
+- production TLS, secret handling and retention
+
+## Conditions
+
+1. Close V1 and V2, and have the full security suite pass, before private inbox records are merged.
+2. Use synthetic records only while the Keycloak exception applies, and stop relying on it after 2026-12-31.
+3. Resolve the remaining F4 exposure before any non-loopback listener.
+
+If the V1 and V2 tests pass without production code changes, no further architecture review is needed for this gate.
+
+**PASS WITH CONDITIONS**

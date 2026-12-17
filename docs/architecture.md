@@ -1,9 +1,13 @@
 # KeepTabs Architecture
 
-Status: **Restricted BYOA architecture frozen — Phase 0, revision 3.**
-No product controls are implemented. The latest PASS WITH CONDITIONS review is
-accepted as the basis for final targeted remediation. Phase 1 remains blocked
-pending focused verification, verified repository enforcement and owner approval.
+Status: **Restricted BYOA architecture frozen — revision 3; Phase 1 authorized.**
+Slice 1 implements browser authentication and private workspace isolation; see
+[verification](security/slice1-verification.md) for its exact tested scope. The owner
+closed Phase 0 on 2026-12-14 and
+accepted the enforcement evidence in PR #1 and its documented push-protection
+bypass limitation, subject to reviewing bypass alerts. The
+[Phase 1 plan](phase1-plan.md) implements the private browser workspace first;
+MCP implementation requires separate authorization. The design below stays binding.
 
 ## 1. Product and scope
 

@@ -64,6 +64,8 @@ jobs:
           version: ${{ env.UV_VERSION }}
           enable-cache: false
       - run: uv sync --locked
+      - name: Prepare real local PostgreSQL and OIDC integration environment
+        run: scripts/local.sh setup-ci
       - name: Security regression tests
         run: uv run pytest -m security
       - name: Full test suite

@@ -1,7 +1,8 @@
 # KeepTabs Threat Model
 
-Status: **Proposed — Phase 0, revision 3.** Product controls below are requirements,
-not implementations. The revision 2 independent FAIL is accepted.
+Status: **Revision 3 baseline; Phase 1 Slice 1 implemented locally.**
+The table below specifies the full MVP; implemented/tested controls and residuals
+are scoped in [slice1-verification.md](security/slice1-verification.md). The revision 2 independent FAIL is accepted.
 See [invariants](security/invariants.md) and the [remediation register](security/phase0-security-review.md).
 
 ## 1. Scope and assets
@@ -37,7 +38,8 @@ are retained as future review questions, not "mitigated" MVP capabilities.
 
 ## 3. Active design threats
 
-All product mitigations in this table are **designed only**.
+This is the full design contract; consult the Slice 1 record before treating any
+mitigation as implemented or verified.
 
 | ID | Concrete failure | Required control | Invariant |
 |---|---|---|---|
@@ -76,9 +78,21 @@ Sole-maintainer review remains self-enforced and AI review is not an independent
 human. Database-administrator tampering remains possible. These residuals are
 explicit; they do not waive authorization or unresolved CI enforcement.
 
-Phase 1 is blocked pending independent revision 3 review and
-[repository enforcement verification](security/repository-enforcement.md).
+The owner closed Phase 0 and authorized Phase 1 on 2026-12-14, accepting PR #1
+enforcement evidence; historical review/checklist records retain their original scope.
 Future managed-execution risks are recorded in the deferred provider document.
 Future consequential approvals must separately resolve user presence, payload and
 destination binding, replay/CAS, dispatch races, actual-time expiry, revocation
 and crash reconciliation. None is asserted solved by this revision.
+
+## Slice 1 browser-session threats
+
+Stolen application cookies remain usable until current server revocation, account/
+workspace disablement, 60-minute idle expiry or 24-hour absolute expiry. Activity
+cannot extend the absolute lifetime. CSRF, login replay and issuer/subject confusion
+are tested through the actual library/database paths. Secure HttpOnly host-only
+cookies and trusted TLS reduce exposure; sessions do not prove human presence.
+IdP-only deactivation has a bounded but nonzero lag until application expiry unless
+operators revoke in KeepTabs as well. No upstream freshness or instant back-channel
+revocation is claimed. Container advisories, privileged-operator trust and local-only
+verification limits are retained explicitly in the Slice 1 verification record.

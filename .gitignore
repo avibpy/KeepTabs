@@ -36,3 +36,8 @@ exports/
 
 # Conductor workspace scratch
 .context/
+
+# JavaScript dependencies and browser-test artifacts
+node_modules/
+playwright-report/
+test-results/

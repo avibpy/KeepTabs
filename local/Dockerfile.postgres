@@ -1,0 +1,4 @@
+# The unmodified server is upstream; remove the unused vulnerable Go helper.
+FROM postgres:18.7-alpine3.25@sha256:5a7b763f3942d5a6fb42d1d966db8b86de69dfb6ebe7a95670231bc110622a9d
+RUN rm /usr/local/bin/gosu
+USER postgres

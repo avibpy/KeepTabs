@@ -1,0 +1,134 @@
+# Slice 1 independent static review
+
+**Scope:** this covers supplied text only, and nothing was executed. I was not given `web/package.json` and its lockfile, `web/index.html`, `alembic.ini`, ADR 0002, `phase1-plan.md` or `slice1-verification.md`. Statements about Authlib, Keycloak and PostgreSQL rest on their documented behaviour, not on inspecting the pinned versions.
+
+## Result
+
+I found no authentication bypass, cross-tenant read, session forgery or CSRF bypass through the implemented interfaces. **Nothing blocks accepting Slice 1 as a loopback-only implementation.** Four defects need fixing at the gates below.
+
+| ID | Severity | Finding | Gate |
+|---|---|---|---|
+| F1 | Medium | Lock-order deadlock can abort account disablement | Before Slice 2 |
+| F2 | Medium | Fresh reauthentication is requested but never verified | Before Slice 2 |
+| F3 | Low–Medium | Token exchange has no size limit or total deadline | Before Slice 2 |
+| F4 | Medium (High if exposed) | Anonymous caller can block all logins | Before any non-loopback listener |
+
+## Required fixes
+
+### F1: Revocation can deadlock with disablement or login
+**Location:** `auth.revoke_session`, `auth.create_session`, `manage.py:main`, `app.py:establish`
+
+**Failure trace**
+1. Logout calls `revoke_session`, which updates and locks the session row.
+2. `manage disable` takes `auth.users ... FOR UPDATE`, then waits for that session row.
+3. Logout inserts into `auth.events`. Its `actor_id` foreign key needs `FOR KEY SHARE` on the user row, which conflicts with `FOR UPDATE`.
+4. PostgreSQL aborts one transaction. If it picks the operator's, the disablement rolls back and the account and its other sessions stay active.
+
+The same cycle exists between logout and a login that replaces the same session. It also violates the user, workspace, session order documented in `resolve_session`.
+
+**Existing mitigation:** the window is narrow, rollback is atomic, and the operator sees an error.
+
+**Required fix:** use `FOR NO KEY UPDATE` instead of `FOR UPDATE` on `auth.users` in both `create_session` and `manage.py`. It does not conflict with the foreign key's `KEY SHARE`, but still conflicts with `FOR SHARE` in `resolve_session`. Provisioning and disablement therefore stay serialized.
+
+**Negative regression:** hold the operator's user lock, start `revoke_session` on another connection, then update that user's sessions as the operator. Both must commit, with the account inactive and all its sessions revoked. Repeat for login replacement against logout.
+
+### F2: `prompt=login` is not enforced
+**Location:** `oidc.py:authorization_url`, `oidc.py:validate_token`, `auth.consume_login`
+
+**Failure trace**
+1. Alice signs out of KeepTabs on a shared browser. Her IdP session survives.
+2. The next person starts sign-in and removes `prompt=login` from the authorization URL.
+3. The IdP can silently issue a code from Alice's SSO session.
+4. State, nonce, PKCE and signature all validate, so KeepTabs opens Alice's workspace.
+
+**Existing mitigation:** this requires access to the same browser profile and a live IdP session.
+
+**Required fix**
+- Send `max_age` with the request, which makes `auth_time` a required claim under OIDC Core.
+- Return the transaction start time from `consume_login`.
+- Require an integer `auth_time` no earlier than that start time, less the 30-second leeway, and not in the future beyond it.
+- Make the comparison explicit. Do not assume Authlib's `max_age` handling checks freshness.
+
+**Negative regression:** correctly signed tokens with missing, non-integer, stale or future `auth_time` are denied. Add a real Keycloak test that establishes SSO, strips `prompt` and `max_age`, and expects sign-in to fail.
+
+### F3: Provider responses are not fully bounded
+**Location:** `oidc.py:exchange`
+
+**Failure trace**
+- `fetch_token` buffers the whole token response. The 16 KiB ID-token check runs only afterwards.
+- `timeout=10.0` applies per network operation, so a slow drip can hold a callback open indefinitely. This also affects the JWKS request.
+- The JWKS limit is checked after each chunk is decompressed, so one compressed chunk can exceed it in memory.
+- A JSON array from the token endpoint can raise `AttributeError`, and deeply nested JWKS can raise `RecursionError`. Neither is caught, so the result is a 500.
+
+**Existing mitigation:** endpoints are fixed HTTPS URLs, redirects and environment proxies are disabled, and exploitation needs a faulty or compromised provider.
+
+**Required fix**
+- Put one total deadline around the exchange, such as `asyncio.timeout(15)`, and map expiry to `AuthenticationFailed`.
+- Enforce a byte limit in a shared HTTPX transport wrapper for both requests. Request `Accept-Encoding: identity` and reject encoded responses.
+- Check that the token response is an object, and map parser failures to `AuthenticationFailed`.
+
+**Negative regression:** oversized token body, slow-drip token and JWKS bodies, compressed expansion, array response and deeply nested JSON. Each must fail generically within the deadline and create no session.
+
+### F4: Global login cap permits anonymous denial of service
+**Location:** `auth.begin_login`, `app.py:login`
+
+**Failure trace**
+1. A non-browser client obtains a preflight cookie and token, and supplies the expected `Origin` itself.
+2. It repeats login 100 times, filling the global table.
+3. Every other user gets 429. About 20 requests per minute sustains this.
+
+Completing callbacks with fake codes also frees slots, which allows continuous provider requests and unlimited `auth.events` growth.
+
+**Existing mitigation:** the supplied launcher binds to `127.0.0.1`. Browser-based cross-site attackers cannot pass the Origin check.
+
+**Required fix:** rate-limit login and callback per source, using the real peer address or an explicitly trusted proxy. Keep a much higher global cap as a storage backstop. Do not evict the oldest transaction, because that lets attackers cancel legitimate logins.
+
+**Negative regression:** exhaust one source's allowance and confirm another can still log in. Forged forwarding headers must not change the source. Repeated begin/callback cycles must also be throttled.
+
+## Recommendations
+
+- **R1, Low: default function privileges (`0001_identity_workspace.sql`).** The schema-scoped `ALTER DEFAULT PRIVILEGES ... REVOKE` does not remove PostgreSQL's global default `PUBLIC EXECUTE`. Current functions are safe because of the later explicit revoke, but future ones will not be. Run it for the migrator role without `IN SCHEMA`. Test by creating a function in a rolled-back transaction and checking its ACL.
+- **R2, Low: definer search path.** Use `pg_catalog, pg_temp`. An unlisted `pg_temp` is searched first for relations and types. Qualified tables and the local bootstrap's removal of `TEMP` prevent a current exploit, but the migration does not guarantee that elsewhere.
+- **R3, Low: database waits (`create_db`).** Set `lock_timeout` and `statement_timeout`. A stuck row lock can otherwise occupy all 10 pooled connections.
+- **R4, Low: TLS context creation.** Each login builds a new context on the event loop before the cap is checked. Build it once at startup.
+- **R5, Low: retention.** Every `/api/me` call adds a `session.used` event, and expired sessions are never purged. Coalesce usage events and define retention.
+- **R6, Low: local CA (`local.sh`).** Setup trusts a root whose unencrypted key stays on disk. Add critical name constraints for `localhost` and `127.0.0.1`, and limit macOS trust to SSL.
+- **R7, Low: browser tests.** The supplied CI diff and `check.sh` do not run the Playwright suite. Run it or state clearly that it is manual.
+
+## Areas checked without a blocking finding
+
+- **Login binding:** state is hashed, browser-bound, expiring and consumed atomically. PKCE S256 and nonce are bound to the transaction.
+- **Claims:** RS256 is allowlisted, and issuer, audience, `azp`, expiry and subject are checked.
+- **CSRF:** login uses exact Origin plus a double-submit `__Host-` cookie. Logout uses exact Origin plus a server-side session token.
+- **Revocation freshness:** `resolve_session` rechecks user, workspace and session under locks, and measures expiry after waiting. `/api/me` makes a second decision before responding.
+- **Audit atomicity:** provisioning, session creation and revocation share a transaction with their audit events.
+- **Privileges and RLS:** the runtime role has only `SELECT` on the two public tables and `EXECUTE` on five functions. Both tenant tables force RLS.
+- **Pool isolation:** tenant context is transaction-local, and missing or empty context matches no rows.
+
+**Residual:** the runtime role can set its own tenant context and call `create_session`. RLS therefore guards against missed query scoping, not arbitrary SQL execution as that role. Slice 2 must keep queries parameterized and derive context only from `resolve_session`.
+
+## Reducing the 24-hour provider-revocation bound
+
+I recommend **periodic OIDC reauthentication with `prompt=none`**, reusing the existing code flow:
+
+1. Add a `reauth_due_at` to each session, 15 minutes after the last successful IdP check. Local activity must not extend it.
+2. Once due, deny private data and allow only renewal or logout.
+3. Renew by top-level redirect with fresh state, nonce and PKCE, plus `prompt=none`.
+4. Bind renewal to the existing unrevoked session and require the same issuer and subject. On success, rotate the session and retain the original 24-hour absolute expiry.
+5. On `login_required`, or any other failure, require interactive login with the F2 check. Never start silent renewal after explicit logout.
+
+Renewal skips F2's `auth_time` freshness rule, so the transaction must record its mode server-side. Keep the interval below the IdP's SSO idle timeout.
+
+This cuts the bound to about 15 minutes if the IdP rejects disabled users during `prompt=none`. **Verify that against the pinned Keycloak before claiming it.** It needs no admin API, retained tokens, new infrastructure or custom cryptography.
+
+Back-Channel Logout could be added later, but should not be the only control: delivery can fail, and disabling an account may not trigger a logout notification.
+
+**Negative regressions:** disable the user or end the IdP session, pass the deadline, and confirm access is denied. Also test subject switching, renewal after logout, replayed renewal, and that renewal cannot extend absolute expiry.
+
+## Conditions
+
+1. Fix F1, F2 and F3, with their regressions, before private inbox records are introduced.
+2. Fix F4 before any non-loopback exposure.
+3. Until reauthentication is implemented and verified, keep the 24-hour provider-only revocation limit documented and require operators to revoke in KeepTabs too.
+
+**PASS WITH CONDITIONS**

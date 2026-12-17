@@ -1,0 +1,1346 @@
+{
+  "review_date": "2026-12-14",
+  "tool": "Trivy 0.70.0, vulnerability scanner; fresh database download",
+  "images": [
+    {
+      "name": "postgres",
+      "reference": "postgres:18.7-alpine3.25@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+      "platform": "linux/arm64",
+      "image_id": "sha256:366a0fd48ee26cc98914ec8383ed885a683dfb7e30feed4384036ea7ca3cc72e",
+      "raw_report_sha256": "263004b037bff39a460a7b568733f118bb5228f543fd20dab2d7a8cb2be7fa68",
+      "summary": {
+        "UNKNOWN": 6,
+        "CRITICAL": 1,
+        "HIGH": 25,
+        "MEDIUM": 31,
+        "LOW": 3
+      },
+      "findings": [
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-39824",
+          "package": "golang.org/x/sys",
+          "version": "v0.1.0",
+          "fixed_version": "0.44.0",
+          "severity": "UNKNOWN",
+          "title": "Invoking integer overflow in NewNTUnicodeString in golang.org/x/sys/windows",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-39824"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-68121",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.13, 1.25.7, 1.26.0-rc.3",
+          "severity": "CRITICAL",
+          "title": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-68121"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-61726",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.12, 1.25.6",
+          "severity": "HIGH",
+          "title": "golang: net/url: Memory exhaustion in query parameter parsing in net/url",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-61726"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-61729",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.11, 1.25.5",
+          "severity": "HIGH",
+          "title": "crypto/x509: golang: Denial of Service due to excessive resource consumption via crafted certificate",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-61729"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-111943",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.10, 1.27.3",
+          "severity": "HIGH",
+          "title": "crypto/x509: golang: crypto/x509: Man-in-the-middle attacks via untrusted intermediate certificates",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-111943"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-25679",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.8, 1.26.1",
+          "severity": "HIGH",
+          "title": "net/url: Incorrect parsing of IPv6 host literals in net/url",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-25679"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-27145",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.11, 1.26.4",
+          "severity": "HIGH",
+          "title": "crypto/x509: golang: golang crypto/x509: Denial of Service via excessive processing of DNS SAN entries",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-27145"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-32280",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.9, 1.26.2",
+          "severity": "HIGH",
+          "title": "crypto/x509: crypto/tls: golang: Go: Denial of Service vulnerability in certificate chain building",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-32280"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-32281",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.9, 1.26.2",
+          "severity": "HIGH",
+          "title": "crypto/x509: golang: Go crypto/x509: Denial of Service via inefficient certificate chain validation",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-32281"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-32283",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.9, 1.26.2",
+          "severity": "HIGH",
+          "title": "crypto/tls: golang: Go crypto/tls: Denial of Service via multiple TLS 1.3 key update messages",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-32283"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-33811",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.10, 1.26.3",
+          "severity": "HIGH",
+          "title": "net: golang: Go net package: Denial of Service via long CNAME response in LookupCNAME",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-33811"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-33814",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.10, 1.26.3",
+          "severity": "HIGH",
+          "title": "net/http/internal/http2: golang: golang.org/x/net: Go HTTP/2: Denial of Service via malformed SETTINGS_MAX_FRAME_SIZE frame",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-33814"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-33818",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "severity": "HIGH",
+          "title": "encoding/asn1: golang: Go encoding/asn1: Denial of Service via excessive recursion in Unmarshal",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-33818"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-39820",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.10, 1.26.3",
+          "severity": "HIGH",
+          "title": "net/mail: golang: Go net/mail: Denial of Service via crafted email inputs",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-39820"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-39821",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "severity": "HIGH",
+          "title": "golang.org/x/net/idna: golang: net/http: golang.org/x/net/idna: Privilege escalation via incorrect Punycode label processing",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-39821"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-39822",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.12, 1.26.5, 1.27.0-rc.2",
+          "severity": "HIGH",
+          "title": "golang: Go os.Root: Symlink following vulnerability allows directory traversal",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-39822"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-39836",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.10, 1.26.3",
+          "severity": "HIGH",
+          "title": "net: golang: Go net package: Denial of Service via NUL byte in Dial and LookupPort on Windows",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-39836"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-42499",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.10, 1.26.3",
+          "severity": "HIGH",
+          "title": "net/mail: golang: net/mail: Denial of Service via pathological email address parsing",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-42499"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-42504",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.11, 1.26.4",
+          "severity": "HIGH",
+          "title": "mime: golang: Golang MIME: Denial of Service via maliciously-crafted MIME header",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-42504"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-56853",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "severity": "HIGH",
+          "title": "net/http: golang: Go net/http: Unencrypted HTTP/2 connections vulnerable to Denial of Service",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-56853"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-56858",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "severity": "HIGH",
+          "title": "html/template: golang: Go html/template: Cross-Site Scripting via pathological input",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-56858"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-56859",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "severity": "HIGH",
+          "title": "encoding/xml: golang: Go: Denial of Service via XML decoding recursion depth issue",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-56859"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-56860",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "severity": "HIGH",
+          "title": "net/url: golang: golang net/url: Denial of Service from quadratic complexity in path resolution",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-56860"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-56862",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "severity": "HIGH",
+          "title": "crypto/tls: golang: Golang crypto/tls: Denial of Service via indefinite KeyUpdate messages",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-56862"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-78667",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "HIGH",
+          "title": "net/http: golang: golang: Denial of Service via crafted HTTP Range headers",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-78667"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-78669",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "HIGH",
+          "title": "net/http: net/http/internal/http2: golang.org/x/net/http2: net/http: Denial of Service via excessive HTTP/2 SETTINGS frames",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-78669"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-97031",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "HIGH",
+          "title": "crypto/tls: golang: crypto/tls: Denial of Service via multiple ECH outer extension references",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97031"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-47912",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.8, 1.25.2",
+          "severity": "MEDIUM",
+          "title": "net/url: Insufficient validation of bracketed IPv6 hostnames in net/url",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-47912"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-58183",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.8, 1.25.2",
+          "severity": "MEDIUM",
+          "title": "golang: archive/tar: Unbounded allocation when parsing GNU sparse map",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-58183"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-58185",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.8, 1.25.2",
+          "severity": "MEDIUM",
+          "title": "encoding/asn1: Parsing DER payload can cause memory exhaustion in encoding/asn1",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-58185"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-58187",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.9, 1.25.3",
+          "severity": "MEDIUM",
+          "title": "crypto/x509: Quadratic complexity when checking name constraints in crypto/x509",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-58187"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-58188",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.8, 1.25.2",
+          "severity": "MEDIUM",
+          "title": "crypto/x509: golang: Panic when validating certificates with DSA public keys in crypto/x509",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-58188"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-58189",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.8, 1.25.2",
+          "severity": "MEDIUM",
+          "title": "crypto/tls: go crypto/tls ALPN negotiation error contains attacker controlled information",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-58189"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-61723",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.8, 1.25.2",
+          "severity": "MEDIUM",
+          "title": "encoding/pem: Quadratic complexity when parsing some invalid inputs in encoding/pem",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-61723"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-61724",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.8, 1.25.2",
+          "severity": "MEDIUM",
+          "title": "net/textproto: Excessive CPU consumption in Reader.ReadResponse in net/textproto",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-61724"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-61725",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.8, 1.25.2",
+          "severity": "MEDIUM",
+          "title": "net/mail: Excessive CPU consumption in ParseAddress in net/mail",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-61725"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-61727",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.11, 1.25.5",
+          "severity": "MEDIUM",
+          "title": "golang: crypto/x509: excluded subdomain constraint does not restrict wildcard SANs",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-61727"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-61728",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.12, 1.25.6",
+          "severity": "MEDIUM",
+          "title": "golang: archive/zip: Excessive CPU consumption when building archive index in archive/zip",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-61728"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-61730",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.12, 1.25.6",
+          "severity": "MEDIUM",
+          "title": "crypto/tls: Handshake messages may be processed at the incorrect encryption level in crypto/tls",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-61730"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-27142",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.8, 1.26.1",
+          "severity": "MEDIUM",
+          "title": "html/template: URLs in meta content attribute actions are not escaped in html/template",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-27142"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-32282",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.9, 1.26.2",
+          "severity": "MEDIUM",
+          "title": "golang: internal/syscall/unix: Root.Chmod can follow symlinks out of the root",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-32282"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-32288",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.9, 1.26.2",
+          "severity": "MEDIUM",
+          "title": "archive/tar: golang: Go's archive/tar package: Denial of Service via maliciously-crafted archive",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-32288"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-32289",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.9, 1.26.2",
+          "severity": "MEDIUM",
+          "title": "html/template: golang: html/template: Cross-Site Scripting (XSS) via improper context and brace depth tracking in JS template literals",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-32289"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-39823",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.10, 1.26.3",
+          "severity": "MEDIUM",
+          "title": "html/template: golang: Go html/template: Cross-Site Scripting via improper URL escaping in meta tag content",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-39823"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-39825",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.10, 1.26.3",
+          "severity": "MEDIUM",
+          "title": "net/http/httputil: golang: net/http/httputil: ReverseProxy forwards hidden query parameters, potentially bypassing security controls",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-39825"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-39826",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.10, 1.26.3",
+          "severity": "MEDIUM",
+          "title": "html/template: golang: html/template: Cross-site scripting due to incorrect script tag escaping",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-39826"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-42505",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.12, 1.26.5, 1.27.0-rc.2",
+          "severity": "MEDIUM",
+          "title": "crypto/tls: golang: Go crypto/tls: Information disclosure in Encrypted Client Hello",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-42505"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-42507",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.11, 1.26.4",
+          "severity": "MEDIUM",
+          "title": "net/textproto: golang: Golang net/textproto: Misleading error messages via input injection",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-42507"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-56866",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "MEDIUM",
+          "title": "net/http: golang: golang: Cross-user response poisoning via desynchronized HTTP CONNECT connections",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-56866"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-78659",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "MEDIUM",
+          "title": "net/http: golang.org/x/net/http2: golang: net/http: Denial of Service via HTTP/2 trailer header memory exhaustion",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-78659"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-78660",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "MEDIUM",
+          "title": "net/http: golang: golang.org/x/net/http2: net/http: HTTP response smuggling via malformed HTTP/2 framing headers",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-78660"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-78663",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "MEDIUM",
+          "title": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: golang: flow control limit bypass via double refund in HTTP/2 server",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-78663"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-94439",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "MEDIUM",
+          "title": "net/http: golang: net/http: HTTP request smuggling via improper handling of HTTP/1 CONNECT responses",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-94439"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-94440",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "MEDIUM",
+          "title": "net/textproto: mime/multipart: golang: golang: Denial of Service via memory limit bypass in multipart form parsing",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-94440"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-94448",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "MEDIUM",
+          "title": "html/template: golang: golang: cross-site scripting via consecutive expressions in JavaScript template literals",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-94448"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-97030",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "MEDIUM",
+          "title": "html/template: golang: html/template: Cross-site scripting via improper escaping of yield keyword",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97030"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-97032",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "MEDIUM",
+          "title": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: net/http: Denial of Service via concurrent HPACK encoder modification",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97032"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-97054",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.11, 1.27.4",
+          "severity": "MEDIUM",
+          "title": "net/http: golang: net/http: Denial of Service via race condition when handling oversized HTTP/1 requests",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97054"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2025-58186",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.24.8, 1.25.2",
+          "severity": "LOW",
+          "title": "golang.org/net/http: Lack of limit when parsing cookies can cause memory exhaustion in net/http",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-58186"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-27139",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.25.8, 1.26.1",
+          "severity": "LOW",
+          "title": "os: FileInfo can escape from a Root in golang os module",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-27139"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-56857",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.9, 1.27.2",
+          "severity": "LOW",
+          "title": "os: golang: golang: Directory traversal via Windows junction handling",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-56857"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-97044",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.12, 1.27.5",
+          "severity": "UNKNOWN",
+          "title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97044"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-97047",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.12, 1.27.5",
+          "severity": "UNKNOWN",
+          "title": "A malicious backend returning a very large number of trailers could ca ...",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97047"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-97048",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.12, 1.27.5",
+          "severity": "UNKNOWN",
+          "title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97048"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-97049",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.12, 1.27.5",
+          "severity": "UNKNOWN",
+          "title": "A Content-Disposition header containing a small field and/or file name ...",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97049"
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "id": "CVE-2026-97053",
+          "package": "stdlib",
+          "version": "v1.24.6",
+          "fixed_version": "1.26.12, 1.27.5",
+          "severity": "UNKNOWN",
+          "title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97053"
+        }
+      ]
+    },
+    {
+      "name": "keycloak",
+      "reference": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406",
+      "platform": "linux/arm64",
+      "image_id": "sha256:d72eb68fef4720057461b3f383b4a1fb56e635c6300223d950455bde0f440f2a",
+      "raw_report_sha256": "c648803b40a5680ed00907a3019fdec6421e683e0cbbb2b2d13555173a35894e",
+      "summary": {
+        "MEDIUM": 30,
+        "LOW": 33,
+        "HIGH": 2
+      },
+      "findings": [
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-56391",
+          "package": "coreutils-single",
+          "version": "8.32-43.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "coreutils: GNU coreutils uniq: Denial of Service and information disclosure via out-of-bounds read with multibyte input",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-56391"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-115819",
+          "package": "glibc",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Memory corruption via out-of-bounds write in wide scanf functions",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-115819"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-121757",
+          "package": "glibc",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Denial of Service via out-of-bounds read in CP949 character conversion",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-121757"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-121758",
+          "package": "glibc",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Denial of Service via out-of-bounds read in ISO-2022-CN-EXT decoder",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-121758"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-124024",
+          "package": "glibc",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Denial of Service via buffer over-read during character conversion",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-124024"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-100290",
+          "package": "glibc",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "glibc: glibc: Denial of Service via memory allocation failure during regular expression processing",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-100290"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-126765",
+          "package": "glibc",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "glibc: glibc: Denial of Service via double free in glob functions",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-126765"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-97399",
+          "package": "glibc",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "glibc: glibc: Denial of Service via out-of-bounds read in strncasecmp",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97399"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-115819",
+          "package": "glibc-common",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Memory corruption via out-of-bounds write in wide scanf functions",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-115819"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-121757",
+          "package": "glibc-common",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Denial of Service via out-of-bounds read in CP949 character conversion",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-121757"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-121758",
+          "package": "glibc-common",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Denial of Service via out-of-bounds read in ISO-2022-CN-EXT decoder",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-121758"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-124024",
+          "package": "glibc-common",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Denial of Service via buffer over-read during character conversion",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-124024"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-100290",
+          "package": "glibc-common",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "glibc: glibc: Denial of Service via memory allocation failure during regular expression processing",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-100290"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-126765",
+          "package": "glibc-common",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "glibc: glibc: Denial of Service via double free in glob functions",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-126765"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-97399",
+          "package": "glibc-common",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "glibc: glibc: Denial of Service via out-of-bounds read in strncasecmp",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97399"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-115819",
+          "package": "glibc-langpack-en",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Memory corruption via out-of-bounds write in wide scanf functions",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-115819"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-121757",
+          "package": "glibc-langpack-en",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Denial of Service via out-of-bounds read in CP949 character conversion",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-121757"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-121758",
+          "package": "glibc-langpack-en",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Denial of Service via out-of-bounds read in ISO-2022-CN-EXT decoder",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-121758"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-124024",
+          "package": "glibc-langpack-en",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "glibc: glibc: Denial of Service via buffer over-read during character conversion",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-124024"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-100290",
+          "package": "glibc-langpack-en",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "glibc: glibc: Denial of Service via memory allocation failure during regular expression processing",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-100290"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-126765",
+          "package": "glibc-langpack-en",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "glibc: glibc: Denial of Service via double free in glob functions",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-126765"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-97399",
+          "package": "glibc-langpack-en",
+          "version": "2.34-290.el9_9.2",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "glibc: glibc: Denial of Service via out-of-bounds read in strncasecmp",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-97399"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-91403",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "HIGH",
+          "title": "OpenJDK: Distrust eMudhra intermediate CA certificates due to security concerns",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-91403"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2025-28164",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "libpng: libpng: Denial of Service via buffer overflow in png_create_read_struct() function",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-28164"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2025-64505",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "libpng: LIBPNG heap buffer overflow via malformed palette index",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-64505"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2025-64506",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "libpng: LIBPNG heap buffer over-read",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-64506"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-22693",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "harfbuzz: Null Pointer Dereference in harfbuzz",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-22693"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-34757",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "libpng: libpng: Information disclosure and data corruption via use-after-free vulnerability",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-34757"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-40930",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "libpng: libpng: Data integrity and availability impact due to improper APNG chunk handling",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-40930"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-46675",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "libpng: libpng: Use-after-free in sequential reader when png_read_end called without reading image rows",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-46675"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-49919",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "freetype: Integer overflow in FreeType tt_face_colr_blend_layer() leads to heap buffer overflow during COLR font rendering",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-49919"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-91382",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "openjdk: Enhance Image Processing (Oracle CPU 2026-10)",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-91382"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-95512",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "freetype: FreeType: Denial of Service via repeated subroutine allocations in CID font loader",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-95512"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-27171",
+          "package": "java-21-openjdk-headless",
+          "version": "1:21.0.13.1.2-1.2.el9",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "zlib: zlib: Denial of Service via infinite loop in CRC32 combine functions",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-27171"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-125709",
+          "package": "libgcc",
+          "version": "11.5.0-17.el9_9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "libstdc++: overflow leaves streambuf in inconsistent state on I/O error.",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-125709"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2021-46195",
+          "package": "libgcc",
+          "version": "11.5.0-17.el9_9",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "gcc: uncontrolled recursion in libiberty/rust-demangle.c",
+          "source": "https://avd.aquasec.com/nvd/cve-2021-46195"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2022-27943",
+          "package": "libgcc",
+          "version": "11.5.0-17.el9_9",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "binutils: libiberty/rust-demangle.c in GNU GCC 11.2 allows stack exhaustion in demangle_const",
+          "source": "https://avd.aquasec.com/nvd/cve-2022-27943"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2023-50495",
+          "package": "ncurses-base",
+          "version": "6.2-12.20210508.el9",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "ncurses: segmentation fault via _nc_wrap_entry()",
+          "source": "https://avd.aquasec.com/nvd/cve-2023-50495"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2023-50495",
+          "package": "ncurses-libs",
+          "version": "6.2-12.20210508.el9",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "ncurses: segmentation fault via _nc_wrap_entry()",
+          "source": "https://avd.aquasec.com/nvd/cve-2023-50495"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2020-12413",
+          "package": "nspr",
+          "version": "4.39.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "nss: Information exposure when DH secret are reused across multiple TLS connections",
+          "source": "https://avd.aquasec.com/nvd/cve-2020-12413"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2024-7531",
+          "package": "nspr",
+          "version": "4.39.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "mozilla: nss: PK11_Encrypt using CKM_CHACHA20 can reveal plaintext on Intel Sandy Bridge machines",
+          "source": "https://avd.aquasec.com/nvd/cve-2024-7531"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2020-12413",
+          "package": "nss",
+          "version": "3.124.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "nss: Information exposure when DH secret are reused across multiple TLS connections",
+          "source": "https://avd.aquasec.com/nvd/cve-2020-12413"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2024-7531",
+          "package": "nss",
+          "version": "3.124.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "mozilla: nss: PK11_Encrypt using CKM_CHACHA20 can reveal plaintext on Intel Sandy Bridge machines",
+          "source": "https://avd.aquasec.com/nvd/cve-2024-7531"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2020-12413",
+          "package": "nss-softokn",
+          "version": "3.124.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "nss: Information exposure when DH secret are reused across multiple TLS connections",
+          "source": "https://avd.aquasec.com/nvd/cve-2020-12413"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2024-7531",
+          "package": "nss-softokn",
+          "version": "3.124.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "mozilla: nss: PK11_Encrypt using CKM_CHACHA20 can reveal plaintext on Intel Sandy Bridge machines",
+          "source": "https://avd.aquasec.com/nvd/cve-2024-7531"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2020-12413",
+          "package": "nss-softokn-freebl",
+          "version": "3.124.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "nss: Information exposure when DH secret are reused across multiple TLS connections",
+          "source": "https://avd.aquasec.com/nvd/cve-2020-12413"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2024-7531",
+          "package": "nss-softokn-freebl",
+          "version": "3.124.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "mozilla: nss: PK11_Encrypt using CKM_CHACHA20 can reveal plaintext on Intel Sandy Bridge machines",
+          "source": "https://avd.aquasec.com/nvd/cve-2024-7531"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2020-12413",
+          "package": "nss-sysinit",
+          "version": "3.124.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "nss: Information exposure when DH secret are reused across multiple TLS connections",
+          "source": "https://avd.aquasec.com/nvd/cve-2020-12413"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2024-7531",
+          "package": "nss-sysinit",
+          "version": "3.124.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "mozilla: nss: PK11_Encrypt using CKM_CHACHA20 can reveal plaintext on Intel Sandy Bridge machines",
+          "source": "https://avd.aquasec.com/nvd/cve-2024-7531"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2020-12413",
+          "package": "nss-util",
+          "version": "3.124.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "nss: Information exposure when DH secret are reused across multiple TLS connections",
+          "source": "https://avd.aquasec.com/nvd/cve-2020-12413"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2024-7531",
+          "package": "nss-util",
+          "version": "3.124.0-5.el9_6",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "mozilla: nss: PK11_Encrypt using CKM_CHACHA20 can reveal plaintext on Intel Sandy Bridge machines",
+          "source": "https://avd.aquasec.com/nvd/cve-2024-7531"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2022-41409",
+          "package": "pcre2",
+          "version": "10.40-7.el9_8",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "pcre2: negative repeat value in a pcre2test subject line leads to inifinite loop",
+          "source": "https://avd.aquasec.com/nvd/cve-2022-41409"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2022-41409",
+          "package": "pcre2-syntax",
+          "version": "10.40-7.el9_8",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "pcre2: negative repeat value in a pcre2test subject line leads to inifinite loop",
+          "source": "https://avd.aquasec.com/nvd/cve-2022-41409"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-5958",
+          "package": "sed",
+          "version": "4.8-10.el9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "sed: GNU sed TOCTOU race condition",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-5958"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-50812",
+          "package": "sqlite-libs",
+          "version": "3.34.1-12.el9_9",
+          "fixed_version": null,
+          "severity": "MEDIUM",
+          "title": "sqlite: SQLite: Denial of Service via malformed changeset in Session Extension",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-50812"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2024-0232",
+          "package": "sqlite-libs",
+          "version": "3.34.1-12.el9_9",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "sqlite: use-after-free bug in jsonParseAddNodeArray",
+          "source": "https://avd.aquasec.com/nvd/cve-2024-0232"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2025-70873",
+          "package": "sqlite-libs",
+          "version": "3.34.1-12.el9_9",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "sqlite: SQLite: Information Disclosure via Crafted ZIP File",
+          "source": "https://avd.aquasec.com/nvd/cve-2025-70873"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-119377",
+          "package": "sqlite-libs",
+          "version": "3.34.1-12.el9_9",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "sqlite: sqlite: Authorization bypass via USING clause in JOIN queries",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-119377"
+        },
+        {
+          "target": "quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406 (redhat 9.9)",
+          "id": "CVE-2026-27171",
+          "package": "zlib",
+          "version": "1.2.11-40.el9",
+          "fixed_version": null,
+          "severity": "LOW",
+          "title": "zlib: zlib: Denial of Service via infinite loop in CRC32 combine functions",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-27171"
+        },
+        {
+          "target": "Java",
+          "id": "CVE-2026-102554",
+          "package": "com.google.guava:guava",
+          "version": "33.6.0-jre",
+          "fixed_version": "33.7.2-android",
+          "severity": "HIGH",
+          "title": "com.google.guava/guava: Google Guava: Denial of Service via unthrottled memory allocation during deserialization",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-102554"
+        },
+        {
+          "target": "Java",
+          "id": "CVE-2026-118259",
+          "package": "io.opentelemetry:opentelemetry-api",
+          "version": "1.62.0",
+          "fixed_version": "1.67.0",
+          "severity": "MEDIUM",
+          "title": "opentelemetry-java: Quadratic CPU consumption in W3C tracestate parsing",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-118259"
+        },
+        {
+          "target": "Java",
+          "id": "CVE-2026-119210",
+          "package": "org.mariadb.jdbc:mariadb-java-client",
+          "version": "3.5.10",
+          "fixed_version": "3.3.7, 3.4.5, 3.5.11",
+          "severity": "MEDIUM",
+          "title": "org.mariadb.jdbc/mariadb-java-client: MariaDB Connector/J: Information disclosure via bypass of local file validation",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-119210"
+        },
+        {
+          "target": "Java",
+          "id": "CVE-2026-119276",
+          "package": "org.mariadb.jdbc:mariadb-java-client",
+          "version": "3.5.10",
+          "fixed_version": "3.3.7, 3.4.5, 3.5.11",
+          "severity": "MEDIUM",
+          "title": "org.mariadb.jdbc/mariadb-java-client: mariadb-java-client: Denial of Service via uncontrolled memory allocation",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-119276"
+        },
+        {
+          "target": "Java",
+          "id": "CVE-2026-119281",
+          "package": "org.mariadb.jdbc:mariadb-java-client",
+          "version": "3.5.10",
+          "fixed_version": "3.3.7, 3.4.5, 3.5.11",
+          "severity": "MEDIUM",
+          "title": "org.mariadb.jdbc/mariadb-java-client: mariadb-connector-j: Security feature bypass via unvalidated character set changes",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-119281"
+        },
+        {
+          "target": "Java",
+          "id": "CVE-2026-119280",
+          "package": "org.mariadb.jdbc:mariadb-java-client",
+          "version": "3.5.10",
+          "fixed_version": "3.3.7, 3.4.5, 3.5.11",
+          "severity": "LOW",
+          "title": "org.mariadb.jdbc/mariadb-java-client: MariaDB Connector/J: Denial of Service via unvalidated lengths during XA recovery",
+          "source": "https://avd.aquasec.com/nvd/cve-2026-119280"
+        }
+      ]
+    }
+  ]
+}
