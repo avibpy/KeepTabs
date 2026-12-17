@@ -1,0 +1,58 @@
+import hashlib,json,secrets,ssl,subprocess
+from datetime import UTC,datetime
+from pathlib import Path
+from uuid import uuid4
+import httpx
+from sqlalchemy import create_engine,text
+from keeptabs.config import Settings
+from keeptabs.db.store import create_db,bind_context
+from keeptabs.auth.browser import digest
+from keeptabs.records.authorization import BrowserSession
+from keeptabs.records.service import RecordService
+root=Path.cwd();config=Settings.model_validate_json((root/'.context/local/settings.json').read_text());op=json.loads((root/'.context/local/operator.json').read_text())
+operator=create_engine(op['migration_url'],hide_parameters=True);runtime=create_db(config);user,tenant,subject=uuid4(),uuid4(),'synthetic-log-'+str(uuid4());token=secrets.token_urlsafe(48)
+sentinel='synthetic-query-'+uuid4().hex;tag='synthetic-tag-'+uuid4().hex[:8]
+started=datetime.now(UTC).isoformat();record=None
+try:
+    with operator.begin() as conn:
+        conn.execute(text('INSERT INTO auth.users(id,workspace_id,issuer,subject) VALUES(:u,:t,:i,:s)'),{'u':user,'t':tenant,'i':config.oidc_issuer,'s':subject})
+    with runtime.begin() as conn:
+        conn.execute(text('SELECT * FROM auth.create_session(:i,:s,:h,:c,:r,clock_timestamp())'),{'i':config.oidc_issuer,'s':subject,'h':digest(token),'c':'obviously-fake-csrf','r':uuid4()}).one()
+    access=BrowserSession(digest(token))
+    context=ssl.create_default_context(cafile=config.ca_file)
+    with httpx.Client(base_url=config.app_origin,verify=context,trust_env=False,cookies={'__Host-keeptabs-session':token}) as client:
+        first=client.get('/api/records',params={'q':sentinel,'tag':tag});assert first.status_code==200 and first.json()['records']==[]
+        count=client.get('/api/records/counts',params={'q':sentinel,'tag':tag});assert count.status_code==200 and count.json()['outstanding']==0
+    control='keeptabs_synthetic_logging_control_'+uuid4().hex
+    with operator.begin() as conn:
+        conn.exec_driver_sql("DO $$ BEGIN RAISE WARNING '"+control+"'; END; $$;")
+    app_log=(root/'.context/app.log').read_bytes()
+    compose=['docker','compose','--env-file','.context/local/compose.env','-f','local/compose.yaml']
+    database_logs=subprocess.check_output(compose+['logs','--tail','400','postgres'],stderr=subprocess.STDOUT)
+    assert control.encode() in database_logs
+    assert len(database_logs)>0
+    assert sentinel.encode() not in app_log+database_logs
+    assert tag.encode() not in app_log+database_logs
+    local_script=(root/'scripts/local.sh').read_text();assert '--no-access-log' in local_script and '--no-proxy-headers' in local_script
+    with runtime.connect() as conn:
+        statement_logging=conn.execute(text('SHOW log_statement')).scalar_one()
+        parameter_error_logging=conn.execute(text('SHOW log_parameter_max_length_on_error')).scalar_one()
+    assert statement_logging=='none' and parameter_error_logging=='0'
+    pid=subprocess.check_output(['lsof','-tiTCP:55120','-sTCP:LISTEN']).decode().strip()
+    launch=subprocess.check_output(['ps','-p',pid,'-o','command=']).decode()
+    assert '--no-access-log' in launch and '--no-proxy-headers' in launch
+    output_files=subprocess.check_output(['lsof','-a','-p',pid,'-d','1,2','-Fn']).decode()
+    assert str((root/'.context/app.log').resolve()) in output_files
+    result={'observed_server_stdout_stderr_bound_to_log':True,'postgres_positive_control_captured':True,'postgres_capture_bytes':len(database_logs),'settings_observed_as_runtime_role':True,'observed_running_server_no_access_log':True,'observed_running_server_no_proxy_headers':True,'started_at':started,'authenticated_actual_search_and_count_requests':True,'query_and_tag_absent_from_app_and_postgresql_logs':True,'launch_access_logging_disabled':True,'proxy_headers_disabled':True,'reference_environment_has_no_reverse_proxy':True,'postgres_statement_logging':statement_logging,'postgres_error_parameter_logging':parameter_error_logging,'sentinel_sha256':hashlib.sha256(sentinel.encode()).hexdigest(),'app_log_sha256':hashlib.sha256(app_log).hexdigest(),'database_window_sha256':hashlib.sha256(database_logs).hexdigest()}
+finally:
+    with operator.begin() as conn:
+        from keeptabs.db.store import Principal
+        bind_context(conn,Principal(user,tenant,'obviously-fake-csrf'))
+        conn.execute(text('DELETE FROM auth.sessions WHERE user_id=:u'),{'u':user})
+        conn.execute(text('DELETE FROM public.audit_events WHERE tenant_id=:t'),{'t':tenant})
+        conn.execute(text('DELETE FROM public.workspaces WHERE id=:t'),{'t':tenant})
+        conn.execute(text('DELETE FROM auth.events WHERE actor_id=:u OR target_user_id=:u'),{'u':user})
+        conn.execute(text('DELETE FROM auth.users WHERE id=:u'),{'u':user})
+    operator.dispose();runtime.dispose()
+(root/'.context/slice3-log-evidence.json').write_text(json.dumps(result,indent=2)+'\n')
+print('Authenticated private query/tag sentinel absent from application and PostgreSQL logs; no access logger or reverse proxy in local launch; fixture removed')

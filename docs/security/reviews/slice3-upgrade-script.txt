@@ -1,0 +1,68 @@
+import json, os, subprocess
+from pathlib import Path
+from uuid import uuid4
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
+from keeptabs.config import Settings
+from keeptabs.db.store import create_db
+from keeptabs.auth.browser import digest
+from keeptabs.records.authorization import BrowserSession, Action
+from keeptabs.records.organization import Organization
+from keeptabs.records.service import RecordService
+root=Path.cwd(); operator=json.loads((root/'.context/local/operator.json').read_text()); config=json.loads((root/'.context/local/settings.json').read_text())
+database='kt_slice3_upgrade_'+uuid4().hex[:12]
+compose=['docker','compose','--env-file','.context/local/compose.env','-f','local/compose.yaml','exec','-T','postgres','psql','-U','postgres','--set','ON_ERROR_STOP=1','--quiet']
+def admin(statement):subprocess.run(compose,input=statement.encode(),check=True,capture_output=True)
+admin('CREATE DATABASE '+database+' OWNER keeptabs_migrator;')
+engines=[]
+try:
+    url=make_url(operator['migration_url']).set(database=database); os.environ['KEEPTABS_MIGRATION_URL']=url.render_as_string(hide_password=False)
+    command.upgrade(Config('alembic.ini'),'0003')
+    e=create_engine(url,hide_parameters=True);engines.append(e)
+    with e.begin() as conn:
+        conn.execute(text("INSERT INTO auth.users(id,workspace_id,issuer,subject) VALUES(gen_random_uuid(),gen_random_uuid(),:i,'obviously-fake-upgrade-smoke')"),{'i':config['oidc_issuer']})
+    config['database_url']=make_url(config['database_url']).set(database=database).render_as_string(hide_password=False)
+    runtime=create_db(Settings.model_validate(config));engines.append(runtime)
+    with runtime.begin() as conn:
+        conn.execute(text("SELECT * FROM auth.create_session(:i,'obviously-fake-upgrade-smoke',:h,'obviously-fake-csrf',gen_random_uuid(),clock_timestamp())"),{'i':config['oidc_issuer'],'h':digest('obviously-fake-upgrade-session')}).one()
+    access=BrowserSession(digest('obviously-fake-upgrade-session')); identifier=uuid4()
+    snapshot="SELECT id,record_id,owner_id,version,title,description,archived,created_at FROM public.record_versions ORDER BY version"
+    with runtime.begin() as conn:
+        principal=access.require(conn,Action.CREATE,uuid4())
+        params={'id':identifier,'t':principal.tenant_id,'u':principal.user_id}
+        conn.execute(text("INSERT INTO public.records(id,tenant_id,owner_id,current_version) VALUES(:id,:t,:u,1)"),params)
+        conn.execute(text("INSERT INTO public.record_versions(tenant_id,record_id,owner_id,version,title,description,archived) VALUES(:t,:id,:u,1,'Legacy synthetic title','Original synthetic body',false)"),params)
+        conn.execute(text("UPDATE public.records SET current_version=2 WHERE id=:id"),params)
+        conn.execute(text("INSERT INTO public.record_versions(tenant_id,record_id,owner_id,version,title,description,archived) VALUES(:t,:id,:u,2,'Changed legacy title','Changed synthetic body',false)"),params)
+        before=conn.execute(text(snapshot)).all()
+    command.upgrade(Config('alembic.ini'),'0004')
+    with runtime.begin() as conn:
+        access.require(conn,Action.READ,uuid4())
+        after=conn.execute(text(snapshot)).all()
+        assert before==after
+    service=RecordService(runtime);legacy=service.read(access,identifier,uuid4())
+    assert legacy.version==2 and legacy.record_type=='note' and legacy.status=='open' and legacy.priority=='normal' and legacy.tags==[] and legacy.deadline_at is None
+    original=service.read(access,identifier,uuid4(),1)
+    assert original.record_type=='note' and original.status=='open' and original.priority=='normal' and original.tags==[] and original.deadline_at is None
+    changed=service.edit(access,identifier,2,legacy.title,legacy.description,uuid4(),organization_fields=Organization(record_type='decision',status='done',priority='high',tags=['synthetic']))
+    assert changed.version==3 and changed.source.actor_id==legacy.source.actor_id
+    assert service.read(access,identifier,uuid4(),1)==original
+    with runtime.begin() as conn:
+        access.require(conn,Action.READ,uuid4())
+        fields=conn.execute(text('SELECT changed_fields FROM public.audit_events WHERE object_id=:id AND object_version=3'),{'id':identifier}).scalar_one()
+        assert set(fields)=={'record_type','status','priority','tags'}
+    service.purge(access,identifier,3,uuid4()); assert service.tags(access,uuid4())==[]
+    with runtime.begin() as conn:
+        access.require(conn,Action.READ,uuid4())
+        assert conn.execute(text('SELECT count(*) FROM public.record_versions WHERE record_id=:id'),{'id':identifier}).scalar_one()==0
+        operations=conn.execute(text('SELECT operation FROM public.audit_events WHERE object_id=:id ORDER BY id'),{'id':identifier}).scalars().all()
+        assert operations==['record.created','record.edited','record.edited','record.deleted']
+    evidence={'migration':'populated0003-to0004','original_text_ids_times_unchanged':True,'legacy_defaults_verified':True,'new_version_audit_source_and_purge_verified':True}
+finally:
+    for engine in engines:engine.dispose()
+    admin('DROP DATABASE '+database+';')
+evidence['temporary_database_removed']=True
+(root/'.context/slice3-upgrade-evidence.json').write_text(json.dumps(evidence,indent=2)+'\n')
+print('Populated 0003 upgrade: old text/IDs/times preserved; new organization/history/source/purge passed; temporary database removed')

@@ -57,6 +57,9 @@ test('capture, immutable history, conflict recovery, archive and permanent delet
   await page.getByRole('button', { name: 'Save changes', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('This record changed elsewhere.');
   await expect(page.getByLabel('Description', { exact: false })).toHaveValue('Draft must survive a conflict.');
+  await page.getByRole('button', { name:'Apply filters', exact:true }).click();
+  await expect(page.getByRole('button', { name:'Reload latest version' })).toBeVisible();
+  await expect(page.getByRole('button', { name:'Reload latest version' })).toBeEnabled();
   await page.getByRole('button', { name: 'Reload latest version' }).click();
   await expect(page.getByLabel('Description', { exact: false })).toHaveValue('Changed in another tab.');
   await page.screenshot({ path: '../.context/slice2-desktop.png', fullPage: true });

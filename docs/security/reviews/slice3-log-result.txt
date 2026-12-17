@@ -1,0 +1,1 @@
+Authenticated private query/tag sentinel absent from application and PostgreSQL logs; no access logger or reverse proxy in local launch; fixture removed

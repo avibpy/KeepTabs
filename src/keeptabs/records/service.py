@@ -5,11 +5,20 @@ from contextlib import contextmanager
 from uuid import UUID, uuid4
 
 from pydantic import ValidationError
-from sqlalchemy import Connection, Engine, text
+from sqlalchemy import Connection, Engine, func, select, text
 
 from keeptabs.db.store import Principal
 from keeptabs.records.authorization import AccessDenied, Action, Authority
 from keeptabs.records.models import Content, ExpectedVersion, Page, Record, Revision, Summary
+from keeptabs.records.organization import (
+    ACTIVE,
+    ORGANIZATION_FIELDS,
+    TRANSITIONS,
+    Counts,
+    Filters,
+    Organization,
+)
+from keeptabs.records.queries import selection
 
 
 class RecordMissing(Exception):
@@ -27,6 +36,24 @@ class InvalidRecord(Exception):
 def content(title: str, description: str) -> Content:
     try:
         return Content(title=title, description=description)
+    except ValidationError:
+        raise InvalidRecord from None
+
+
+def organization(value: Organization | None) -> Organization:
+    try:
+        return (
+            Organization()
+            if value is None
+            else Organization.model_validate(value.model_dump(exclude_unset=True))
+        )
+    except ValidationError:
+        raise InvalidRecord from None
+
+
+def filters_value(value: Filters | None) -> Filters:
+    try:
+        return Filters() if value is None else Filters.model_validate(value.model_dump())
     except ValidationError:
         raise InvalidRecord from None
 
@@ -81,7 +108,10 @@ class RecordService:
             connection.execute(
                 text(
                     "SELECT r.id,v.version,v.id AS version_id,v.title,v.description,v.archived,"
-                    "r.created_at,v.created_at AS updated_at FROM public.records r "
+                    "r.created_at,v.created_at AS updated_at,v.record_type,v.status,"
+                    "v.priority,v.tags, "
+                    "v.deadline_at,v.source_channel,v.owner_id AS source_actor,r.trust "
+                    "FROM public.records r "
                     "JOIN public.record_versions v ON v.tenant_id=r.tenant_id "
                     "AND v.record_id=r.id "
                     "AND v.owner_id=r.owner_id "
@@ -96,18 +126,36 @@ class RecordService:
         )
         if row is None:
             raise RecordMissing
-        return Record.model_validate(dict(row))
+        data = dict(row)
+        data["source"] = {
+            "channel": data.pop("source_channel"),
+            "actor_id": data.pop("source_actor"),
+            "recorded_at": data["updated_at"],
+            "trust": data.pop("trust"),
+        }
+        data["allowed_statuses"] = sorted(
+            {data["status"]} | (set() if data["archived"] else TRANSITIONS[data["status"]])
+        )
+        return Record.model_validate(data)
 
     def create(
-        self, authority: Authority, title: str, description: str, request_id: UUID
+        self,
+        authority: Authority,
+        title: str,
+        description: str,
+        request_id: UUID,
+        *,
+        organization_fields: Organization | None = None,
     ) -> Record:
         value = content(title, description)
+        classification = organization(organization_fields)
         with self.transaction(authority, Action.CREATE, request_id) as (connection, principal):
             identifier = uuid4()
             params = {
                 **scoped(principal, identifier),
                 "title": value.title,
                 "description": value.description,
+                **classification.model_dump(),
             }
             connection.execute(
                 text(
@@ -119,8 +167,9 @@ class RecordService:
             connection.execute(
                 text(
                     "INSERT INTO public.record_versions(tenant_id,record_id,owner_id,version,"
-                    "title,description,archived) "
-                    "VALUES(:tenant,:id,:owner,1,:title,:description,false)"
+                    "title,description,archived,record_type,status,priority,tags,deadline_at) "
+                    "VALUES(:tenant,:id,:owner,1,:title,:description,false,"
+                    ":record_type,:status,:priority,:tags,:deadline_at)"
                 ),
                 params,
             )
@@ -136,6 +185,23 @@ class RecordService:
             result = self.snapshot(connection, principal, record_id, version, lock=True)
         return result
 
+    def lock_scope(
+        self, connection: Connection, principal: Principal, archived: bool
+    ) -> list[UUID]:
+        # Lock in UUID order before joining versions. Filters and counts operate
+        # on this stable authorized set; concurrent inserts appear on the next read.
+        return list(
+            connection.execute(
+                text(
+                    "SELECT id FROM public.records WHERE tenant_id=:tenant AND owner_id=:owner "
+                    "AND deleted_at IS NULL AND archived=:archived ORDER BY id FOR SHARE"
+                ),
+                {"tenant": principal.tenant_id, "owner": principal.user_id, "archived": archived},
+            )
+            .scalars()
+            .all()
+        )
+
     def listing(
         self,
         authority: Authority,
@@ -144,57 +210,77 @@ class RecordService:
         archived: bool = False,
         cursor: UUID | None = None,
         limit: int = 20,
+        filters: Filters | None = None,
     ) -> Page:
         if not 1 <= limit <= 50:
             raise InvalidRecord
+        criteria = filters_value(filters)
         with self.transaction(authority, Action.READ, request_id) as (connection, principal):
-            params: dict[str, object] = {
-                "tenant": principal.tenant_id,
-                "owner": principal.user_id,
-                "archived": archived,
-                "cursor": cursor,
-                "limit": limit + 1,
-            }
-            if cursor is not None:
-                anchor = self.snapshot(connection, principal, cursor)
-                params["before"] = anchor.created_at
-            else:
-                params["before"] = None
-            # Lock scoped heads before joining versions. A join in the locking
-            # query can lose a row when PostgreSQL rechecks a concurrent edit.
-            identifiers = (
-                connection.execute(
-                    text(
-                        "SELECT r.id FROM public.records r "
-                        "WHERE r.tenant_id=:tenant AND r.owner_id=:owner AND r.deleted_at IS NULL "
-                        "AND r.archived=:archived AND (CAST(:cursor AS uuid) IS NULL OR "
-                        "(r.created_at,r.id) < "
-                        "(CAST(:before AS timestamptz),CAST(:cursor AS uuid))) "
-                        "ORDER BY r.created_at DESC,r.id DESC LIMIT :limit FOR SHARE OF r"
-                    ),
-                    params,
+            anchor = None if cursor is None else self.snapshot(connection, principal, cursor)
+            identifiers = self.lock_scope(connection, principal, archived)
+            as_of = connection.execute(text("SELECT clock_timestamp()")).scalar_one()
+            scoped_rows = selection(principal, identifiers, criteria, as_of).subquery()
+            statement = select(scoped_rows)
+            if anchor is not None:
+                statement = statement.where(
+                    (scoped_rows.c.created_at < anchor.created_at)
+                    | (
+                        (scoped_rows.c.created_at == anchor.created_at)
+                        & (scoped_rows.c.id < cursor)
+                    )
                 )
-                .scalars()
-                .all()
-            )
             rows = (
                 connection.execute(
-                    text(
-                        "SELECT r.id,r.current_version AS version,v.title,r.archived,"
-                        "r.created_at,r.updated_at FROM public.records r "
-                        "JOIN public.record_versions v ON v.tenant_id=r.tenant_id "
-                        "AND v.record_id=r.id "
-                        "AND v.version=r.current_version AND v.owner_id=r.owner_id "
-                        "WHERE r.tenant_id=:tenant AND r.owner_id=:owner AND r.deleted_at IS NULL "
-                        "AND r.id=ANY(CAST(:ids AS uuid[])) ORDER BY r.created_at DESC,r.id DESC"
-                    ),
-                    {**params, "ids": list(identifiers)},
+                    statement.order_by(
+                        scoped_rows.c.created_at.desc(), scoped_rows.c.id.desc()
+                    ).limit(limit + 1)
                 )
                 .mappings()
                 .all()
             )
             page = [Summary.model_validate(dict(row)) for row in rows[:limit]]
             result = Page(records=page, next_cursor=page[-1].id if len(rows) > limit else None)
+        return result
+
+    def counts(
+        self,
+        authority: Authority,
+        request_id: UUID,
+        *,
+        filters: Filters | None = None,
+        archived: bool = False,
+    ) -> Counts:
+        criteria = filters_value(filters)
+        with self.transaction(authority, Action.READ, request_id) as (connection, principal):
+            identifiers = self.lock_scope(connection, principal, archived)
+            as_of = connection.execute(text("SELECT clock_timestamp()")).scalar_one()
+            rows = selection(principal, identifiers, criteria, as_of).subquery()
+            active = rows.c.status.in_(ACTIVE) & ~rows.c.archived
+            statement = select(
+                func.count().filter(active).label("outstanding"),
+                func.count().filter(active & (rows.c.priority == "urgent")).label("urgent"),
+                func.count().filter(active & (rows.c.deadline_at < as_of)).label("overdue"),
+                func.count().filter(active & (rows.c.status == "waiting")).label("waiting"),
+            ).select_from(rows)
+            result = Counts.model_validate(
+                {**dict(connection.execute(statement).mappings().one()), "as_of": as_of}
+            )
+        return result
+
+    def tags(self, authority: Authority, request_id: UUID, *, archived: bool = False) -> list[str]:
+        with self.transaction(authority, Action.READ, request_id) as (connection, principal):
+            identifiers = self.lock_scope(connection, principal, archived)
+            as_of = connection.execute(text("SELECT clock_timestamp()")).scalar_one()
+            rows = selection(principal, identifiers, Filters(), as_of).subquery()
+            values = select(func.unnest(rows.c.tags).label("tag")).subquery()
+            result = list(
+                connection.execute(
+                    select(values.c.tag.collate("C"))
+                    .distinct()
+                    .order_by(values.c.tag.collate("C"))
+                    .limit(100)
+                ).scalars()
+            )
         return result
 
     def edit(
@@ -205,16 +291,26 @@ class RecordService:
         title: str,
         description: str,
         request_id: UUID,
+        *,
+        organization_fields: Organization | None = None,
     ) -> Record:
         value = content(title, description)
         return self.change(
-            authority, record_id, expected(version), request_id, value, archive=False
+            authority,
+            record_id,
+            expected(version),
+            request_id,
+            value,
+            organization(organization_fields),
+            archive=False,
         )
 
     def archive(
         self, authority: Authority, record_id: UUID, version: int, request_id: UUID
     ) -> Record:
-        return self.change(authority, record_id, expected(version), request_id, None, archive=True)
+        return self.change(
+            authority, record_id, expected(version), request_id, None, None, archive=True
+        )
 
     def change(
         self,
@@ -223,6 +319,7 @@ class RecordService:
         version: int,
         request_id: UUID,
         value: Content | None,
+        classification: Organization | None,
         *,
         archive: bool,
     ) -> Record:
@@ -231,7 +328,20 @@ class RecordService:
             current = self.snapshot(connection, principal, record_id)
             if current.archived or current.version != version:
                 raise VersionConflict
+            merged = Organization.model_validate(
+                {
+                    **current.model_dump(include=set(ORGANIZATION_FIELDS)),
+                    **(
+                        {}
+                        if classification is None
+                        else classification.model_dump(exclude_unset=True)
+                    ),
+                }
+            )
+            if merged.status != current.status and merged.status not in TRANSITIONS[current.status]:
+                raise InvalidRecord
             params = {
+                **merged.model_dump(),
                 **scoped(principal, record_id),
                 "expected": version,
                 "archived": archive,
@@ -252,8 +362,9 @@ class RecordService:
             connection.execute(
                 text(
                     "INSERT INTO public.record_versions(tenant_id,record_id,owner_id,version,"
-                    "title,description,archived) "
-                    "VALUES(:tenant,:id,:owner,:version,:title,:description,:archived)"
+                    "title,description,archived,record_type,status,priority,tags,deadline_at) "
+                    "VALUES(:tenant,:id,:owner,:version,:title,:description,:archived,"
+                    ":record_type,:status,:priority,:tags,:deadline_at)"
                 ),
                 {**params, "version": changed},
             )

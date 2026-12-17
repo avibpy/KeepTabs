@@ -1,9 +1,10 @@
 # Security Invariants
 
-Status: **Revision 3 design contract; Slice 1 has a verified local subset.**
-See [slice1-verification.md](slice1-verification.md) for implemented browser/session/
-workspace controls and exact tests. The full future MVP mappings below remain
-acceptance requirements, not claims that MCP, records or information flow exist.
+Status: **Revision 3 design contract; Slices 1–3 have a verified local subset.**
+See [Slice 1](slice1-verification.md), [Slice 2](slice2-verification.md) and
+[Slice 3](slice3-verification.md) for exact implemented/tested controls. The full
+future MCP/information-flow mappings below remain acceptance requirements, not
+claims that those deferred capabilities exist.
 
 ## INV-01 — Default deny
 
