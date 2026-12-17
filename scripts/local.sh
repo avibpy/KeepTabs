@@ -9,6 +9,7 @@ case "${1:-}" in
     npm ci --ignore-scripts --prefix web
     npm run build --prefix web
     uv run --no-sync python local/configure.py
+    uv run --no-sync python local/mcp_configure.py
     tls=.context/local/tls
     if [[ ! -f "$tls/ca.crt" ]]; then
       openssl req -x509 -newkey rsa:3072 -nodes -sha256 -days 365 \
@@ -47,6 +48,17 @@ EXT
     uv run --no-sync python local/wait.py
     echo 'Local environment ready. Run scripts/local.sh run.'
     ;;
+  setup-mcp)
+    uv run --no-sync python local/mcp_configure.py
+    uv run --no-sync python local/database.py
+    # Offline realm import is limited to the generated synthetic reference realm.
+    # This resets reference IdP sessions; it does not use administrative HTTP APIs.
+    "${compose[@]}" stop identity
+    "${compose[@]}" run --rm --no-deps identity import \
+      --file /opt/keycloak/data/import/keeptabs-realm.json --override true
+    "${compose[@]}" up -d identity
+    uv run --no-sync python local/wait.py
+    ;;
   run)
     port="$(uv run --no-sync python -c 'import json; print(json.load(open(".context/local/operator.json"))["app_port"])')"
     exec uv run --no-sync uvicorn keeptabs.app:create_app --factory --app-dir src \
@@ -57,7 +69,7 @@ EXT
     "${compose[@]}" stop
     ;;
   *)
-    echo 'Usage: scripts/local.sh setup|setup-ci|run|stop' >&2
+    echo 'Usage: scripts/local.sh setup|setup-ci|setup-mcp|run|stop' >&2
     exit 2
     ;;
 esac

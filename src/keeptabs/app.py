@@ -2,7 +2,7 @@
 
 import secrets
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import datetime
 from hmac import compare_digest
 from urllib.parse import urlsplit
@@ -27,6 +27,8 @@ from keeptabs.auth.limits import RequestLimits
 from keeptabs.auth.oidc import OIDC, AuthenticationFailed
 from keeptabs.config import Settings, load_settings
 from keeptabs.db.store import authenticate, create_db, validate_runtime_role, workspace
+from keeptabs.mcp.browser import install_mcp_browser
+from keeptabs.mcp.server import create_mcp
 from keeptabs.records.routes import install_records
 
 LOGIN_COOKIE = "__Host-keeptabs-login"
@@ -113,12 +115,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configuration = settings or load_settings()
     engine = create_db(configuration)
     oidc = OIDC(configuration)
+    mcp_server, mcp_app = create_mcp(configuration, engine) if configuration.mcp else (None, None)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await run_in_threadpool(validate_runtime_role, engine)
-        yield
-        engine.dispose()
+        try:
+            async with AsyncExitStack() as stack:
+                if mcp_server is not None:
+                    await stack.enter_async_context(mcp_server.session_manager.run())
+                yield
+        finally:
+            engine.dispose()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, debug=False, lifespan=lifespan)
     app.add_middleware(
@@ -136,12 +144,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             length = int(request.headers.get("content-length", "0"))
         except ValueError:
             return JSONResponse({"detail": "Invalid request"}, status_code=400)
-        limit = 65536 if request.url.path.startswith("/api/records") else 1024
+        limit = (
+            65536
+            if request.scope["path"].startswith("/api/records") or request.scope["path"] == "/mcp"
+            else 1024
+        )
         if length < 0 or length > limit or request.headers.get("transfer-encoding"):
             return JSONResponse({"detail": "Invalid request"}, status_code=413)
         if request.method in {"GET", "HEAD"} and length:
             return JSONResponse({"detail": "Invalid request"}, status_code=422)
-        if request.url.scheme != "https":
+        if request.scope["scheme"] != "https":
             return JSONResponse({"detail": "HTTPS required"}, status_code=400)
         try:
             return await call_next(request)
@@ -324,6 +336,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     install_records(app, engine, configuration)
+    install_mcp_browser(app, engine, configuration)
 
     @app.get("/")
     def index() -> FileResponse:
@@ -333,6 +346,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.mount(
             "/assets", StaticFiles(directory=configuration.web_dist / "assets"), name="assets"
         )
+    if mcp_app is not None:
+
+        @app.get("/.well-known/oauth-protected-resource/mcp")
+        def resource_metadata() -> dict[str, object]:
+            return {
+                "resource": configuration.app_origin + "/mcp",
+                "authorization_servers": [configuration.oidc_issuer],
+                "scopes_supported": ["memory:read", "propose:memory"],
+                "bearer_methods_supported": ["header"],
+            }
+
+        app.mount("/", mcp_app, name="mcp")
     app.add_middleware(RequestLimits)
     app.add_middleware(SecurityHeaders)
     return app

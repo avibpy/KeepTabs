@@ -123,3 +123,20 @@ test_collection_exclusion_options_fail; test_empty_security_selection_fails.
 Pending external verification: enforced PR/status protections and CodeQL
 vulnerability-result thresholds, per [repository-enforcement.md](repository-enforcement.md).
 See [regression-testing.md](regression-testing.md) for test scope and limitations.
+
+## Slice 4 implemented/verified mapping
+
+The normative requirements above are unchanged. Local synthetic-data evidence
+adds `test_mcp_tokens` / `test_mcp_oidc` (live AS code/PKCE, refresh/revocation and
+strict token validation), `test_mcp_protocol` (six tools, scope/credential/schema
+boundaries, bounded output, final delivery and denied metadata audit),
+`test_mcp_isolation` (real PostgreSQL exact grants, current policy and pool context),
+`test_mcp_proposals` (separate private intake, browser CAS acceptance, privileges,
+atomic audit/purge) and `test_mcp_concurrency` (real lock ordering and slow-final-AS
+revocation). `test_mcp_browser` covers browser CSRF/ownership and bearer rejection;
+`test_mcp_transport` preserves browser OIDC wire bounds after the SDK's HTTPX2
+addition. `web/tests/agents.spec.ts` covers safe rendering, exact/stale grants,
+acceptance and logout privacy. See [Slice 4 evidence](slice4-verification.md) for
+native client results and the distinction between execution, static review and
+remaining deployment restrictions. No wider publication or shared derivatives
+are implemented; unknown BYOA provenance remains private.

@@ -1,13 +1,12 @@
 """A server-established authority is resolved inside every business transaction.
 
-A future authenticated gateway can implement this same credential boundary;
+Browser sessions and MCP bearer authority implement this credential boundary;
 record ownership checks, RLS, validation and mutation rules stay in the service.
-No MCP authority or transport exists in this slice.
 """
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 from uuid import UUID
 
 from sqlalchemy import Connection, text
@@ -21,6 +20,7 @@ class Action(StrEnum):
     EDIT = "edit"
     ARCHIVE = "archive"
     PURGE = "purge"
+    PROPOSE = "propose"
 
 
 class AccessDenied(Exception):
@@ -36,6 +36,11 @@ class Authority(Protocol):
     ) -> Principal: ...
 
 
+@runtime_checkable
+class PreparableAuthority(Protocol):
+    def prepare(self) -> Authority: ...
+
+
 @dataclass(frozen=True)
 class BrowserSession:
     session_hash: str
@@ -47,13 +52,17 @@ class BrowserSession:
     def require(
         self, connection: Connection, action: Action, request_id: UUID, *, touch: bool = False
     ) -> Principal:
-        if action not in frozenset(Action):
+        if action not in frozenset(Action) or action == Action.PROPOSE:
             raise AccessDenied
         principal = authenticate(connection, self.session_hash, touch=touch, request_id=request_id)
         if principal is None:
             raise AccessDenied
         connection.execute(
-            text("SELECT set_config('keeptabs.request_id',:request,true)"),
+            text(
+                "SELECT set_config('keeptabs.request_id',:request,true), "
+                "set_config('keeptabs.channel','browser',true), "
+                "set_config('keeptabs.connection_id','',true)"
+            ),
             {"request": str(request_id)},
         )
         return principal

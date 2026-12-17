@@ -1,0 +1,86 @@
+# Slice 4 follow-up review: PASS WITH CONDITIONS
+
+**No local-synthetic Slice 4 code blocker remains.** F1 is closed, and I found no concrete authorization bypass or deadlock introduced by the corrections. F4 is only partly closed (see N1), which doesn't block loopback use with synthetic data.
+
+This was a static review of the supplied text. I executed nothing, and the test results are yours. I did not see `create_db`, `authenticate`, `RequestLimits`, earlier migrations or SDK source, so conclusions that depend on them are marked.
+
+## Disposition of corrections
+
+| Item | Status | Basis |
+|---|---|---|
+| **F1** | Closed | `main.tsx` uses distinct `agents:` and `inbox:` sibling keys. The browser test checks for one panel after acceptance, then no panel or private title after sign-out. |
+| **F2** | Closed locally | `RecordService.transaction` calls `prepare()` before `engine.begin()`. The prepared identity is used only when `touch=True`; the final check introspects live, and denial rolls back. See N2 and N3. |
+| **F3** | Closed | See the lock analysis below. |
+| **F4** | Partly closed | Correct for `/mcp`. Other paths can still reach introspection (N1). |
+| **F5** | Closed | `ProposeUpdate.description` has no default. Accept stays disabled until a matching version loads, and the server independently rejects stale versions. |
+| **F6** | Closed for `/mcp` | The rate-limit exception is raised after the counter commits and is caught at the ASGI boundary. Capacity counting, cursor cleanup scope, `pg_temp` placement and the disclosures match your description. |
+
+## Authorization and lock analysis
+
+**Stale prepared identity:** A token that expires or is revoked while waiting for the pool may pass the initial step. It cannot release data or commit without passing the live final check.
+
+**Reconsent between gateway transactions:** `require` compares principals, not connection IDs, but I found no exploit:
+- Within a transaction, the connection row lock prevents replacement.
+- Across transactions, `iat >= created_at` rejects the old token.
+- The new connection also starts with no grants.
+
+**Lock order:**
+
+| Path | Order |
+|---|---|
+| MCP read | user, workspace, policy, connection SHARE, grants SHARE, records SHARE |
+| Proposal | identity advisory lock, the same authority order with connection UPDATE, record SHARE |
+| Grant | record SHARE, connection UPDATE, grants |
+| Consent | owner advisory lock, connection UPDATE |
+| Update acceptance | record UPDATE, proposal UPDATE |
+| Record purge | record UPDATE, proposal UPDATE |
+
+Grant takes the record before the connection, the reverse of MCP. This does not form a cycle because both record locks are SHARE. The paths shown that take record UPDATE never then wait on a connection lock. **Keep that invariant:** strengthening the grant route's record lock to UPDATE would create a deadlock.
+
+## Remaining findings (nonblocking locally)
+
+### N1. Non-`/mcp` paths bypass the MCP boundary (Medium; fix recommended now)
+**Location:** `src/keeptabs/mcp/server.py`, `MCPBoundary.__call__`, the `scope["path"] != "/mcp"` branch; root mount in `src/keeptabs/app.py`.
+
+**Path:** `GET /unmatched` with `Authorization: Bearer <well-formed garbage>` falls through to the root-mounted MCP app. The boundary forwards it without the peer limit or exact Host check. If SDK 2.3.0 applies bearer authentication app-wide, as I expect but could not confirm, this has three effects:
+- Each request triggers introspection outside the documented 120/minute peer limit, unless `RequestLimits` constrains it.
+- A crafted Host that passes `TrustedHostMiddleware` can still reach introspection.
+- `MCPRateLimited` on this branch is outside the `try`, so it can become a 500.
+
+This does not expose tools or data, and the token goes only to the configured AS.
+
+**Correction:** Return 404 for every HTTP path except `/mcp` inside `MCPBoundary`. Add a regression using an unmatched path, a bearer token and a forbidden `verify`.
+
+### N2. The seven-second revocation wait depends on unseen settings (Low; confirm)
+**Location:** `create_db`; `src/keeptabs/mcp/browser.py`, `transaction`.
+
+- A runtime `statement_timeout` at or below 7 seconds would cut the wait short. The 3.2-second test would not reveal a 4- or 5-second value.
+- An `idle_in_transaction_session_timeout` at or below 5 seconds could terminate the final check, which would fail closed.
+- Overlapping SHARE holders can prolong revocation, since PostgreSQL may admit new sharers while an updater waits. During a slow AS period, revocation may therefore fail and need a retry.
+
+**Correction:** Confirm the statement timeout exceeds 7 seconds with margin and the idle timeout exceeds 5 seconds. Ideally, test a stall near 4.8 seconds.
+
+### N3. The five-second deadline may not bound DNS (Low; before any external AS)
+**Location:** `src/keeptabs/mcp/tokens.py`, `Introspector.verify`.
+
+`asyncio.run` waits for its default executor during shutdown. A stuck hostname lookup can therefore outlast `asyncio.timeout` while authority locks are held. The documented `127.0.0.1` issuer avoids this.
+
+**Correction:** Before using a hostname-based AS, enforce a bound that includes resolver cleanup.
+
+### N4. Some failures are untidy but closed (Low)
+- **`BearerVerifier.verify_token`:** a database lock timeout is not mapped, so it may return 500 instead of 503.
+- **`app.py`, `boundary`:** `request.url.scheme` still parses the Host before `TrustedHostMiddleware` runs. A malformed bracketed Host may cause a 500. Use `request.scope["scheme"]`.
+- **Proposal acceptance and deletion:** these run their main work in a second transaction without the seven-second override, so they may fail during a slow final check.
+
+### N5. F5 lacks browser coverage (Low)
+`web/tests/agents.spec.ts` covers only a new-record proposal. Add an update proposal that checks the current-text comparison, the clearing notice and disabled stale acceptance.
+
+## Conditions for local acceptance
+
+1. **Complete the final reruns** of the full Python and strict-TLS browser suites on the exact final source, and record the results.
+2. **Use a freshly migrated database**, and rebuild any local database that ran earlier drafts of 0005–0009. If those files were edited in place, an already-stamped database keeps the old functions.
+3. **Confirm the runtime timeouts in N2.** If `statement_timeout` is 7 seconds or less, correct it before relying on the documented revocation bound.
+
+N1 is strongly recommended in this slice, or should be recorded as an open limitation with the F4 and peer-limit claims narrowed. N3–N5 can be tracked.
+
+This verdict covers only isolated local use with synthetic data. It does not support confidential data, public deployment or merge.

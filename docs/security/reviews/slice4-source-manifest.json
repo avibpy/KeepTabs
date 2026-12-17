@@ -1,0 +1,415 @@
+{
+  "base_commit": "5cfb16bcaeefff1c5cb48655721d509309430e6a76393aa172fd7856b87342b3",
+  "branch": "avibpy/keeptabs-phase-1-execution-plan",
+  "snapshot": "Slice 4 local working-tree snapshot, committed afterward without source changes; this manifest excludes itself",
+  "source_digest": "8785982bccabee47fc22259a9aab94328110acaf2866a96bb20960a9dc42fb19",
+  "digest_algorithm": "SHA-256 of sorted compact JSON files array",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "aab8eccd9da624114342a565eceb87b2502a9bec7f08fbda3c98f558c1bb120a"
+    },
+    {
+      "path": "README.md",
+      "sha256": "69dcf802289c0f39fc2d403109127cc4361e19b2af25073fcd653cd0008f1fa0"
+    },
+    {
+      "path": "docs/adr/0003-mcp-authentication.md",
+      "sha256": "4325157d5997e9112ea7760b75f99177a5c06b24b2c43b56140f469444eca681"
+    },
+    {
+      "path": "docs/local-development.md",
+      "sha256": "b4338cde8d9ff2d8703c524031d516c0bc7b7861e5325647c7d04ebd3ab743c5"
+    },
+    {
+      "path": "docs/security/invariants.md",
+      "sha256": "96b58252b6158de49afdc6ba2fc4df217e952badb57f81e113adc79b54566d82"
+    },
+    {
+      "path": "docs/security/reviews/slice4-browser.txt",
+      "sha256": "fed2b53462792bea98935d83fb67b0742c4e64e978d22051790623b7d3538d17"
+    },
+    {
+      "path": "docs/security/reviews/slice4-check.txt",
+      "sha256": "43f50838c0844f12b8077a317476be16410400a39d4f6d7de9ce924784eab378"
+    },
+    {
+      "path": "docs/security/reviews/slice4-client-evidence.json",
+      "sha256": "89f834658863ffc4b7a3efd93f1079db34f6bf0f5a89c0a4625e73ee0c18cc5f"
+    },
+    {
+      "path": "docs/security/reviews/slice4-closure-manifest.json",
+      "sha256": "0d95a501a0899881a482ab359db127fe20029f9796251893daa91ffd4e5f5602"
+    },
+    {
+      "path": "docs/security/reviews/slice4-closure.txt",
+      "sha256": "7fedcfba4d43be076155b5f11437c9650c01c583d997a7bf61cc3b8b7b552654"
+    },
+    {
+      "path": "docs/security/reviews/slice4-final-manifest.json",
+      "sha256": "e7d908f7317c17735689cff79fe55370d6fa8414e5465b456d87325e55ec9140"
+    },
+    {
+      "path": "docs/security/reviews/slice4-final.txt",
+      "sha256": "c16a2ce2591ab7cc00ffde90a86eff98da25086dbc73745fe32fefddba7be130"
+    },
+    {
+      "path": "docs/security/reviews/slice4-followup-manifest.json",
+      "sha256": "4d5a3f0d2fae700d100668c6230f2a5ddd599149adeae54af71e9c93e05f882f"
+    },
+    {
+      "path": "docs/security/reviews/slice4-followup.txt",
+      "sha256": "e75492fc0c32213407ec4924798b7dd19330407d13f9989e249a289262fce097"
+    },
+    {
+      "path": "docs/security/reviews/slice4-fresh-schema-result.txt",
+      "sha256": "d2548d86836441e40ea81a274d35e94c8d347311d97b541f0f14bd8d3fd3fbf7"
+    },
+    {
+      "path": "docs/security/reviews/slice4-fresh-schema-script.txt",
+      "sha256": "7ba7e12ee338976afe571604d07c5bf8647a512f94848cda0cc5225598d485ca"
+    },
+    {
+      "path": "docs/security/reviews/slice4-initial-manifest.json",
+      "sha256": "506ef7efc0a0dd61ecf99ab9760152ff56db6f2a98fa90d0de968d455505eb86"
+    },
+    {
+      "path": "docs/security/reviews/slice4-initial.txt",
+      "sha256": "bf248937db7a01fafb092f89bf3945ba7996312e8cc5a0c7279294f506a42ace"
+    },
+    {
+      "path": "docs/security/reviews/slice4-schema-comparison-script.txt",
+      "sha256": "d7e30de1ac5e2acd7e0ce30fcf0114a9a965769a7ebfcdf536b95609756f1f69"
+    },
+    {
+      "path": "docs/security/reviews/slice4-schema-comparison.json",
+      "sha256": "f89147ad80670decce49745f44610300ef18867f0768aada07a1bc8b412357d7"
+    },
+    {
+      "path": "docs/security/slice4-dependencies.md",
+      "sha256": "091aaaad25e61155022c01faca924494753ba827043d0face40555bd821462f5"
+    },
+    {
+      "path": "docs/security/slice4-python-inventory.json",
+      "sha256": "bd7a458bbe188da8b932a17c050e954a16d1b6e62b08c11b38271461d0d205d0"
+    },
+    {
+      "path": "docs/security/slice4-verification.md",
+      "sha256": "a46ead800074c44bc03170481e02a4607abef2d0896528963d420947f2634d54"
+    },
+    {
+      "path": "docs/slice4-mcp.md",
+      "sha256": "1d445acb839b1ef7444504b1a8b83f76ecf59ab88ff8c9aed900613221b6c12d"
+    },
+    {
+      "path": "docs/specs/mcp-interface.md",
+      "sha256": "b67c0547344e66c7a5f0f4b7e16c421af49d4d67c01733deecfffec869b33df5"
+    },
+    {
+      "path": "local/database.py",
+      "sha256": "d803a2972067a3aed4da7c2cc9e6036c0f8b293f08552173ddfe4450f976d543"
+    },
+    {
+      "path": "local/mcp_configure.py",
+      "sha256": "31cf08360285d8e26cc9b5d55d8de84bd7452aefcbe1384b88b053061ee96fa9"
+    },
+    {
+      "path": "migrations/versions/0005_mcp.py",
+      "sha256": "1fb695c614a40b35b9ca02439a8c820e9efa1af73945e82bb0b77f9db1c24107"
+    },
+    {
+      "path": "migrations/versions/0005_mcp.sql",
+      "sha256": "c107468cef290e61cd4ab25bf0a0958a0e344358986b0b237cf735f5a2845861"
+    },
+    {
+      "path": "migrations/versions/0006_mcp_proposals.py",
+      "sha256": "1113b7962c9395016a927278e8027e16d129bd33aea808dd17887f39e27d401a"
+    },
+    {
+      "path": "migrations/versions/0006_mcp_proposals.sql",
+      "sha256": "4e78e5697cb2e8aae422a1dca08a9658686970eb26192472a00423670a3ff582"
+    },
+    {
+      "path": "migrations/versions/0007_proposal_acceptance.py",
+      "sha256": "685d5ae87039db064209f7695b07a95b07d5331e5824327e9d84bef72d117263"
+    },
+    {
+      "path": "migrations/versions/0007_proposal_acceptance.sql",
+      "sha256": "5f19d4cbe8ddeca5981e4a244af2846e780915379b140a63e35b166f12b6ae92"
+    },
+    {
+      "path": "migrations/versions/0008_mcp_cursors.py",
+      "sha256": "58e5a0e0ff4b79842d2764ea3a86c6ab03ed357c4e9ff12ae09228f473214ccd"
+    },
+    {
+      "path": "migrations/versions/0008_mcp_cursors.sql",
+      "sha256": "4431d012642e2591624b6b21348a7f870de74b35753a56743c629da1c223d870"
+    },
+    {
+      "path": "migrations/versions/0009_mcp_bounds.py",
+      "sha256": "c26e206b80705ec756bd3cd8c3503fdeb1a52d50d4c4e0d0598bcf78f86f2f50"
+    },
+    {
+      "path": "migrations/versions/0009_mcp_bounds.sql",
+      "sha256": "938762923252276bfb78db398c8fc534c9d0f1f79641d6a7e86cbb796b442ca6"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "85db03710963e0a22fd486bfff0acd74a4612f8d267e833234e2583d3fd70582"
+    },
+    {
+      "path": "scripts/local.sh",
+      "sha256": "02fe375aaab50684b1102745ba4963fb5ac5101aca068c71ef7599339fad861e"
+    },
+    {
+      "path": "src/keeptabs/app.py",
+      "sha256": "fa217873029f31fe0961bf508187e1003a856f2f1ec0d12829c48786ee52f2f9"
+    },
+    {
+      "path": "src/keeptabs/auth/limits.py",
+      "sha256": "d66767316f098186bc5d8674318e39d24b22494cacaeded5ce9f78050f83e43f"
+    },
+    {
+      "path": "src/keeptabs/auth/oidc.py",
+      "sha256": "2b1411fa692d1cc9660edc1a33f6bc6d1068f8d05cdf4b37cb969994e0a43b79"
+    },
+    {
+      "path": "src/keeptabs/auth/transport.py",
+      "sha256": "eedd05b1fb32eb2a366d2dc2f6ba4679a15da44926b98a017717fada04e4183f"
+    },
+    {
+      "path": "src/keeptabs/config.py",
+      "sha256": "171a39d0a8edcf2109fbe61d8a3048d6cb756849f22d1e8011248e339551055e"
+    },
+    {
+      "path": "src/keeptabs/db/store.py",
+      "sha256": "ffe37f34bd242729e106e408e12cb78340c689d4320f00db8d13765bd3b38d54"
+    },
+    {
+      "path": "src/keeptabs/manage.py",
+      "sha256": "34247907de83b88f273db968f61a92d05b26125ee3fa5d52c1083e0905adfcd6"
+    },
+    {
+      "path": "src/keeptabs/mcp/__init__.py",
+      "sha256": "20376c8719a22b7c819b9931b1d934d9d65a2ded37d0ce5cf9635a37248d4196"
+    },
+    {
+      "path": "src/keeptabs/mcp/authorization.py",
+      "sha256": "b2ee018706fae5b8509d97aac9a219a4972ba4f06a9c31f691308e9d16516776"
+    },
+    {
+      "path": "src/keeptabs/mcp/browser.py",
+      "sha256": "60522dd7724bb7904e7cb73b74d91e4882bc4b1246cdb429d2d9c2f8dec14edf"
+    },
+    {
+      "path": "src/keeptabs/mcp/gateway.py",
+      "sha256": "3aedfed0f6536eff7485a3d5a86e17e8819007ea5468923e3a82ca886da8f611"
+    },
+    {
+      "path": "src/keeptabs/mcp/models.py",
+      "sha256": "b006decb45be7fe07e835543e06a8918cc1187b53682bf684ebd7949d4c25184"
+    },
+    {
+      "path": "src/keeptabs/mcp/server.py",
+      "sha256": "6265d53ee9a1c87d653248f0b0a7da6b0d3dc179e7b39149201de13bce746ef1"
+    },
+    {
+      "path": "src/keeptabs/mcp/tokens.py",
+      "sha256": "27c85a6422ab039fd9139acfdd8f35e0254e1712c6e5ff1dad4021479f601f2f"
+    },
+    {
+      "path": "src/keeptabs/records/authorization.py",
+      "sha256": "99a99689986711cba9cadf28047d6caa5f2ecd43e02200aa1d21afddaeb2fda9"
+    },
+    {
+      "path": "src/keeptabs/records/models.py",
+      "sha256": "ed9d16aed2bf9d28dcfca02003e91bd545b504d9ba347a36844334a5f5fd29f8"
+    },
+    {
+      "path": "src/keeptabs/records/proposals.py",
+      "sha256": "41d673d2cfc1f8f44d4d1fd9402a1e7818bf4982b7448a6b127f6f97a67babd6"
+    },
+    {
+      "path": "src/keeptabs/records/service.py",
+      "sha256": "f2959f22469a9b779250ed6fb4e10b8156e21830b28827e8142dc8a8f4cd2bf7"
+    },
+    {
+      "path": "tests/browser_rate_budget.py",
+      "sha256": "4323a4b7a85c4b3ce4ca72fd229f13792bbed5d7b27e7913ba2a56de621ea627"
+    },
+    {
+      "path": "tests/mcp_ui_fixture.py",
+      "sha256": "92d396c171342c35a30db332ad698bca29d683a5831a30d7cfe2b572caac570a"
+    },
+    {
+      "path": "tests/security/mcp_oidc_helpers.py",
+      "sha256": "3022c9a60f7001e34e6b73cd0f49f76ca917f894693e9ce3f9a7daf8869b057a"
+    },
+    {
+      "path": "tests/security/test_mcp_browser.py",
+      "sha256": "723426955f8defbabab4a568062212c4c814492a307eabde51f2af8363f8c053"
+    },
+    {
+      "path": "tests/security/test_mcp_concurrency.py",
+      "sha256": "e1c58550a815905dae4511219e2cc5505c12c644f0b1d13ae7fd5c81ae686968"
+    },
+    {
+      "path": "tests/security/test_mcp_isolation.py",
+      "sha256": "668dd0713e7cdb67e934d0d4e849f5beb41055c9fe6c17e0a778f79e1d2905e0"
+    },
+    {
+      "path": "tests/security/test_mcp_oidc.py",
+      "sha256": "d0bf847676a2d270a8561c1044aa23da77352a4c3b0580fc69b6153e900593a3"
+    },
+    {
+      "path": "tests/security/test_mcp_proposals.py",
+      "sha256": "e5b2bbfd8d5f91e7769392113691557cf777459b1a35cd8f9d53dfa6a8944608"
+    },
+    {
+      "path": "tests/security/test_mcp_protocol.py",
+      "sha256": "b807ee3ccfb2d6c28854a659575076664e67d03222adf452bcf4b164b2125559"
+    },
+    {
+      "path": "tests/security/test_mcp_tokens.py",
+      "sha256": "b63adff2abd50393766f4ec3f21a1dd68305ed7d9467ea45fe40c82e0f04707b"
+    },
+    {
+      "path": "tests/security/test_mcp_transport.py",
+      "sha256": "d6cdb59ead6adda3a57022f47b4eb6573db1efb0a58aab8aa73c69830d3574e4"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "6484b18b2235dc2716a35b187be019849a1718b0b27cb0ec78e236764a509c54"
+    },
+    {
+      "path": "web/src/AgentPanel.tsx",
+      "sha256": "80063732c0c044467202d465b05b1bd514c3d1fbe2870c210c451425d40d5d0e"
+    },
+    {
+      "path": "web/src/Inbox.tsx",
+      "sha256": "93e57cad5d1b86802fcad29438499b2fa9ca727412aaff02b95adc0aa5612559"
+    },
+    {
+      "path": "web/src/main.tsx",
+      "sha256": "3d8cbd777db6cd711d526a04734a96241de1f58e9e7d8f4640c232dea4f701f2"
+    },
+    {
+      "path": "web/src/style.css",
+      "sha256": "89e50c9aebcdca1ed18a2c37989ad7493ebcf32c3a2808c459afc937c8246650"
+    },
+    {
+      "path": "web/tests/agents.spec.ts",
+      "sha256": "a1afd930cc18e7e13a7542c3be25d3f0a873e89e1f0330e66f540df9ad38bf2a"
+    },
+    {
+      "path": "web/tests/fixtures.ts",
+      "sha256": "96dd5da26f1cc705b98741100a9f48e6dde68a2b4c39c921f2d018aadb610729"
+    },
+    {
+      "path": "web/tests/inbox.spec.ts",
+      "sha256": "95dc31ff2a266ed3a98a5f6c30449efe20f04369d4ff07149d0f9a56a6d2eaa9"
+    },
+    {
+      "path": "web/tests/organization.spec.ts",
+      "sha256": "dc0b0c49d14fc184d4d07e114eab716c80ec134a456fecbd7134ffc0d269cfd4"
+    },
+    {
+      "path": "web/tests/workspace.spec.ts",
+      "sha256": "e691abc002c3119bbc1c723f5d351bfe9971f8ac1abb4cfc0cb47d239687d948"
+    }
+  ],
+  "checks": {
+    "scripts_check_exit": 0,
+    "security_passed": 538,
+    "security_skipped": 0,
+    "ordinary_test_deselected_for_security_selection": 1,
+    "full_suite_passed": 539,
+    "playwright_passed": 9,
+    "npm_known_vulnerabilities": 0,
+    "pip_audit_known_vulnerabilities": 0,
+    "mypy_source_files": 57,
+    "zizmor": "passed",
+    "gitleaks_history": "passed before local Slice 4 commit; staged/current-commit scan recorded separately"
+  },
+  "execution_scope": "Product and test source frozen during serialized checks; verification prose and manifests finalized afterward. No remote CodeQL or GitHub enforcement check claimed.",
+  "independent_static_current_file_coverage": {
+    "src/keeptabs/mcp/server.py": "slice4-closure-manifest.json",
+    "tests/security/test_mcp_protocol.py": "slice4-closure-manifest.json",
+    "src/keeptabs/db/store.py": "slice4-initial-manifest.json",
+    "src/keeptabs/auth/limits.py": "slice4-initial-manifest.json",
+    "scripts/local.sh": "slice4-initial-manifest.json",
+    "docs/adr/0003-mcp-authentication.md": "slice4-final-manifest.json",
+    "local/mcp_configure.py": "slice4-followup-manifest.json",
+    "migrations/versions/0005_mcp.sql": "slice4-followup-manifest.json",
+    "migrations/versions/0006_mcp_proposals.sql": "slice4-followup-manifest.json",
+    "migrations/versions/0007_proposal_acceptance.sql": "slice4-followup-manifest.json",
+    "migrations/versions/0008_mcp_cursors.sql": "slice4-followup-manifest.json",
+    "migrations/versions/0009_mcp_bounds.sql": "slice4-followup-manifest.json",
+    "src/keeptabs/app.py": "slice4-final-manifest.json",
+    "src/keeptabs/manage.py": "slice4-followup-manifest.json",
+    "src/keeptabs/mcp/__init__.py": "slice4-initial-manifest.json",
+    "src/keeptabs/mcp/authorization.py": "slice4-followup-manifest.json",
+    "src/keeptabs/mcp/browser.py": "slice4-final-manifest.json",
+    "src/keeptabs/mcp/gateway.py": "slice4-initial-manifest.json",
+    "src/keeptabs/mcp/models.py": "slice4-followup-manifest.json",
+    "src/keeptabs/mcp/tokens.py": "slice4-initial-manifest.json",
+    "src/keeptabs/records/authorization.py": "slice4-followup-manifest.json",
+    "src/keeptabs/records/proposals.py": "slice4-initial-manifest.json",
+    "src/keeptabs/records/service.py": "slice4-final-manifest.json",
+    "tests/browser_rate_budget.py": "slice4-followup-manifest.json",
+    "tests/security/test_mcp_concurrency.py": "slice4-final-manifest.json",
+    "web/src/AgentPanel.tsx": "slice4-followup-manifest.json",
+    "web/src/main.tsx": "slice4-followup-manifest.json",
+    "web/tests/agents.spec.ts": "slice4-final-manifest.json",
+    "web/tests/fixtures.ts": "slice4-followup-manifest.json",
+    "local/compose.yaml": "slice4-initial-manifest.json",
+    "local/configure.py": "slice4-initial-manifest.json",
+    "local/database.py": "slice4-initial-manifest.json",
+    "local/image.py": "slice4-initial-manifest.json",
+    "local/wait.py": "slice4-initial-manifest.json",
+    "migrations/env.py": "slice4-initial-manifest.json",
+    "migrations/versions/0001_identity_workspace.py": "slice4-initial-manifest.json",
+    "migrations/versions/0001_identity_workspace.sql": "slice4-initial-manifest.json",
+    "migrations/versions/0002_auth_hardening.py": "slice4-initial-manifest.json",
+    "migrations/versions/0002_auth_hardening.sql": "slice4-initial-manifest.json",
+    "migrations/versions/0003_private_inbox.py": "slice4-initial-manifest.json",
+    "migrations/versions/0003_private_inbox.sql": "slice4-initial-manifest.json",
+    "migrations/versions/0004_record_organization.py": "slice4-initial-manifest.json",
+    "migrations/versions/0004_record_organization.sql": "slice4-initial-manifest.json",
+    "migrations/versions/0005_mcp.py": "slice4-initial-manifest.json",
+    "migrations/versions/0006_mcp_proposals.py": "slice4-initial-manifest.json",
+    "migrations/versions/0007_proposal_acceptance.py": "slice4-initial-manifest.json",
+    "migrations/versions/0008_mcp_cursors.py": "slice4-initial-manifest.json",
+    "migrations/versions/0009_mcp_bounds.py": "slice4-initial-manifest.json",
+    "src/keeptabs/__init__.py": "slice4-initial-manifest.json",
+    "src/keeptabs/auth/__init__.py": "slice4-initial-manifest.json",
+    "src/keeptabs/auth/browser.py": "slice4-initial-manifest.json",
+    "src/keeptabs/auth/oidc.py": "slice4-initial-manifest.json",
+    "src/keeptabs/auth/transport.py": "slice4-initial-manifest.json",
+    "src/keeptabs/config.py": "slice4-initial-manifest.json",
+    "src/keeptabs/db/__init__.py": "slice4-initial-manifest.json",
+    "src/keeptabs/records/__init__.py": "slice4-initial-manifest.json",
+    "src/keeptabs/records/models.py": "slice4-initial-manifest.json",
+    "src/keeptabs/records/organization.py": "slice4-initial-manifest.json",
+    "src/keeptabs/records/queries.py": "slice4-initial-manifest.json",
+    "src/keeptabs/records/routes.py": "slice4-initial-manifest.json",
+    "src/keeptabs/records/text.py": "slice4-initial-manifest.json",
+    "tests/security/test_mcp_browser.py": "slice4-initial-manifest.json",
+    "tests/security/test_mcp_isolation.py": "slice4-initial-manifest.json",
+    "tests/security/test_mcp_oidc.py": "slice4-initial-manifest.json",
+    "tests/security/test_mcp_proposals.py": "slice4-initial-manifest.json",
+    "tests/security/test_mcp_tokens.py": "slice4-initial-manifest.json",
+    "tests/security/test_mcp_transport.py": "slice4-initial-manifest.json",
+    "web/src/Inbox.tsx": "slice4-initial-manifest.json",
+    "web/src/OrganizationFields.tsx": "slice4-initial-manifest.json",
+    "web/src/RecordFilters.tsx": "slice4-initial-manifest.json",
+    "web/src/style.css": "slice4-initial-manifest.json",
+    "web/src/vite-env.d.ts": "slice4-initial-manifest.json"
+  },
+  "limitations": [
+    "Loopback and synthetic data only under existing Java exception expiring 2026-12-31",
+    "Hostname AS DNS cleanup deadline not yet verified",
+    "Deletion cannot recall external copies/backups/WAL",
+    "Static AI review is not independent human review"
+  ]
+}

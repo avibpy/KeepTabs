@@ -23,9 +23,13 @@ Current phase: **Phase 1 (private personal workspace), owner-authorized 2026-12-
 Phase 0 is closed; the owner accepted the enforcement evidence in PR #1 and the
 documented solo-maintainer push-protection bypass limitation, subject to reviewing
 bypass alerts. Follow `docs/phase1-plan.md`; the revision 3 architecture and all
-security invariants remain binding. Slices 1 and 2 are accepted for isolated local development with synthetic data.
-Slice 3 (Record Organization) is owner-authorized; use the existing record service.
-MCP remains unimplemented and requires a separate Slice 4 implementation task.
+security invariants remain binding. Slices 1–3 are accepted for isolated local
+development with synthetic data; standalone task-management additions are frozen.
+Slice 4 (BYOA MCP) is owner-authorized: six narrow tools, separate private
+proposals with browser acceptance, and explicit exact-version/connection grants.
+No MCP approval or unrestricted authoritative writes. Keep review boundaries
+separate and do not push/open remote PRs/merge without owner authorization.
+Preserve the Java CVE exception expiry of 2026-12-31 and local/synthetic restrictions.
 Do not introduce managed execution,
 provider keys, consequential approvals/dispatch, organization-wide ingestion,
 attachments, URL fetching, vectors or response caching for the MVP.

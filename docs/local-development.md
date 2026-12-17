@@ -144,3 +144,12 @@ Read-only source metadata identifies the server-observed browser channel,
 version actor/time and untrusted classification. It is not complete external
 provenance or authority to disclose a record through a future gateway. No MCP
 endpoint, tool, connection credential or scope expansion is implemented.
+
+## Slice 4 BYOA MCP
+
+The preceding Slice 1–3 descriptions retain their historical scope. Slice 4 now
+implements the optional authenticated MCP resource server, separate private
+proposals and exact-version connection grants. Follow [Slice 4 setup](slice4-mcp.md)
+for the offline reference upgrade, operator policy, browser consent and pinned
+native-client configurations. No MCP process, provider SDK, agent launcher or
+additional infrastructure is added to the application.

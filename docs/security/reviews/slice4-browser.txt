@@ -1,0 +1,21 @@
+
+> keeptabs-web@0.0.0 test
+> playwright test
+
+
+Running 9 tests using 1 worker
+
+(node:28582) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  1 tests/agents.spec.ts:8:1 › private proposal review, exact disclosure, stale grant and revocation (5.6s)
+  ✓  2 tests/inbox.spec.ts:20:1 › capture, immutable history, conflict recovery, archive and permanent deletion (1.6s)
+  ✓  3 tests/inbox.spec.ts:81:1 › records survive logout and a new authenticated browser session (925ms)
+  ✓  4 tests/inbox.spec.ts:101:1 › revoked session keeps a draft through fresh OIDC sign-in in another tab (1.1s)
+  ✓  5 tests/inbox.spec.ts:129:1 › CSRF rotation preserves drafts and a changed account cannot render into a stale workspace (1.7s)
+  ✓  6 tests/organization.spec.ts:5:1 › optional organization, private filters, dashboard and historical classification (1.6s)
+  ✓  7 tests/organization.spec.ts:98:1 › rejected, failed and delayed filters cannot mix pages or mislabel counts (1.5s)
+  ✓  8 tests/workspace.spec.ts:6:1 › trusted TLS, real OIDC, private landing page and revocable logout (698ms)
+  ✓  9 tests/workspace.spec.ts:33:1 › logout without a CSRF token leaves the current session active (396ms)
+
+  9 passed (1.9m)

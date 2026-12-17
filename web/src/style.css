@@ -111,4 +111,15 @@ summary { cursor: pointer; font-size: 12px; color: #53664c; padding: 8px 0; }
 .tag-chips i { font-style: normal; background: #e7eddf; border-radius: 4px; padding: 2px 6px; overflow-wrap: anywhere; }
 .record-meta { color: #566d4d !important; }
 .due { font-size: 10px !important; }
+.agent-panel { margin: 20px 0 35px; padding: 18px 22px; border: 1px solid #dce0d3; border-radius: 10px; background: #f8f8f2; }
+.agent-panel p { font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.agent-panel section { border-top: 1px solid #dce0d3; margin-top: 24px; padding-top: 15px; }
+.agent-panel h3 { font-size: 16px; }
+.agent-panel label { font-size: 12px; }
+.agent-panel .check { display: flex; align-items: center; gap: 10px; }
+.agent-panel .check input { width: auto; }
+.agent-panel code { overflow-wrap: anywhere; }
+.grant-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.proposal { padding: 12px 0; border-top: 1px solid #dce0d3; }
+.proposal pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13px; }
 @media (max-width: 760px) { .overview { grid-template-columns: repeat(2,1fr); } .overview > div { padding: 14px; } .filter-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .classification-grid { grid-template-columns: 1fr; gap: 0; } .organization-fields summary span { display: block; margin: 8px 0 0; } .filters { padding: 18px 16px; } .search-row { grid-template-columns: 1fr; } .search-row button { justify-content: center; } .filter-grid > div { min-width: 0; } }

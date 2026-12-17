@@ -1,0 +1,123 @@
+{
+  "base": "5cfb16b",
+  "snapshot": "uncommitted inert supplied text",
+  "input_sha256": "72d769b907c99dab4594d45f801826d303b5e90123e4a49f9c1f15d94cc3b19e",
+  "files": [
+    {
+      "path": "docs/adr/0003-mcp-authentication.md",
+      "sha256": "0240f7cfd967dbab16aa57b0103d51006e1ac04e6b6e84f2e10d22cc247eac57"
+    },
+    {
+      "path": "docs/slice4-mcp.md",
+      "sha256": "949640add6119c5a89f99a7815c9c802c663c6634271f6653ae901082cd23aa9"
+    },
+    {
+      "path": "local/mcp_configure.py",
+      "sha256": "31cf08360285d8e26cc9b5d55d8de84bd7452aefcbe1384b88b053061ee96fa9"
+    },
+    {
+      "path": "migrations/versions/0005_mcp.sql",
+      "sha256": "c107468cef290e61cd4ab25bf0a0958a0e344358986b0b237cf735f5a2845861"
+    },
+    {
+      "path": "migrations/versions/0006_mcp_proposals.sql",
+      "sha256": "4e78e5697cb2e8aae422a1dca08a9658686970eb26192472a00423670a3ff582"
+    },
+    {
+      "path": "migrations/versions/0007_proposal_acceptance.sql",
+      "sha256": "5f19d4cbe8ddeca5981e4a244af2846e780915379b140a63e35b166f12b6ae92"
+    },
+    {
+      "path": "migrations/versions/0008_mcp_cursors.sql",
+      "sha256": "4431d012642e2591624b6b21348a7f870de74b35753a56743c629da1c223d870"
+    },
+    {
+      "path": "migrations/versions/0009_mcp_bounds.sql",
+      "sha256": "938762923252276bfb78db398c8fc534c9d0f1f79641d6a7e86cbb796b442ca6"
+    },
+    {
+      "path": "src/keeptabs/app.py",
+      "sha256": "0aefc44bccea9ee5a4df4d9a91963e5d4f60306895caffd38107761eecabc58c"
+    },
+    {
+      "path": "src/keeptabs/manage.py",
+      "sha256": "34247907de83b88f273db968f61a92d05b26125ee3fa5d52c1083e0905adfcd6"
+    },
+    {
+      "path": "src/keeptabs/mcp/__init__.py",
+      "sha256": "20376c8719a22b7c819b9931b1d934d9d65a2ded37d0ce5cf9635a37248d4196"
+    },
+    {
+      "path": "src/keeptabs/mcp/authorization.py",
+      "sha256": "b2ee018706fae5b8509d97aac9a219a4972ba4f06a9c31f691308e9d16516776"
+    },
+    {
+      "path": "src/keeptabs/mcp/browser.py",
+      "sha256": "7d9bc5dd7cad6bdc9759772e652c6bc35e766aeb8f39a69c5676cd0f0c0c37c1"
+    },
+    {
+      "path": "src/keeptabs/mcp/gateway.py",
+      "sha256": "3aedfed0f6536eff7485a3d5a86e17e8819007ea5468923e3a82ca886da8f611"
+    },
+    {
+      "path": "src/keeptabs/mcp/models.py",
+      "sha256": "b006decb45be7fe07e835543e06a8918cc1187b53682bf684ebd7949d4c25184"
+    },
+    {
+      "path": "src/keeptabs/mcp/server.py",
+      "sha256": "0179bfa0e9da67a196e2570867790a9d2fc00368c787e990daa91fdbdf429844"
+    },
+    {
+      "path": "src/keeptabs/mcp/tokens.py",
+      "sha256": "27c85a6422ab039fd9139acfdd8f35e0254e1712c6e5ff1dad4021479f601f2f"
+    },
+    {
+      "path": "src/keeptabs/records/authorization.py",
+      "sha256": "99a99689986711cba9cadf28047d6caa5f2ecd43e02200aa1d21afddaeb2fda9"
+    },
+    {
+      "path": "src/keeptabs/records/proposals.py",
+      "sha256": "41d673d2cfc1f8f44d4d1fd9402a1e7818bf4982b7448a6b127f6f97a67babd6"
+    },
+    {
+      "path": "src/keeptabs/records/service.py",
+      "sha256": "ebbcbebee85d42371c8ece09248ac3dd2d20d5dd89697b78a0d38f29ff444a7a"
+    },
+    {
+      "path": "tests/browser_rate_budget.py",
+      "sha256": "4323a4b7a85c4b3ce4ca72fd229f13792bbed5d7b27e7913ba2a56de621ea627"
+    },
+    {
+      "path": "tests/security/test_mcp_concurrency.py",
+      "sha256": "910124e2bd1ad50650631779eb8410971b804b736b2f51977a37c3fb6745b6b0"
+    },
+    {
+      "path": "tests/security/test_mcp_protocol.py",
+      "sha256": "c855ebb0344a90c90227b65ebcee31327c47727372ede7c409a1375517c25693"
+    },
+    {
+      "path": "web/src/AgentPanel.tsx",
+      "sha256": "80063732c0c044467202d465b05b1bd514c3d1fbe2870c210c451425d40d5d0e"
+    },
+    {
+      "path": "web/src/main.tsx",
+      "sha256": "3d8cbd777db6cd711d526a04734a96241de1f58e9e7d8f4640c232dea4f701f2"
+    },
+    {
+      "path": "web/tests/agents.spec.ts",
+      "sha256": "bb68e21e8a66a2da167da0c2d345dbff80010465507670838f3c7d34f4007bc3"
+    },
+    {
+      "path": "web/tests/fixtures.ts",
+      "sha256": "96dd5da26f1cc705b98741100a9f48e6dde68a2b4c39c921f2d018aadb610729"
+    }
+  ],
+  "reviewer": {
+    "tools": [],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.351"
+  },
+  "execution": "Static supplied-text review, execution tools and MCP empty; no repository code executed by reviewer.",
+  "review_output_sha256": "e75492fc0c32213407ec4924798b7dd19330407d13f9989e249a289262fce097"
+}

@@ -16,7 +16,9 @@ class RequestLimits:
             await self.app(scope, receive, send)
             return
         request = Request(scope)
-        maximum = 65536 if scope["path"].startswith("/api/records") else 1024
+        maximum = (
+            65536 if scope["path"].startswith("/api/records") or scope["path"] == "/mcp" else 1024
+        )
         if (
             scope["path"].startswith("/api/records")
             and scope["method"] in {"POST", "PUT", "DELETE"}
