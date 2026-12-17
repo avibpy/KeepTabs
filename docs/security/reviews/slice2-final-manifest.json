@@ -1,0 +1,23 @@
+{
+  "base": "ec1e976",
+  "parent_review_input": "4a03b027e44d504f8480c6f4c5832f673cad2fa69bfa9cbea9764c68ce9d84d8",
+  "review_input_sha256": "cab8df351f2436448d2b04f683287a1f7d5a14acf3747bca9a34f7556720742b",
+  "files": [
+    {
+      "path": "src/keeptabs/records/service.py",
+      "sha256": "a8d6c9e761b67c035a2bfcfb42f6fc88f9d792d3a93d8cca46d270860be64d08"
+    },
+    {
+      "path": "migrations/versions/0003_private_inbox.sql",
+      "sha256": "563bfc8fe0d7f737d3b9270e0d46c7f5c4c1306fb64454f32142f5cda668781b"
+    },
+    {
+      "path": "tests/security/test_inbox.py",
+      "sha256": "83d5711b732a4eb722d7cdcd7fe2e6284905ee3df808d709fc046099add70bf8"
+    },
+    {
+      "path": "tests/security/test_inbox_concurrency.py",
+      "sha256": "3c21580db7134e3bf34e6f3b591394d6605669d0aaca424dc35ecb850e24ebc3"
+    }
+  ]
+}

@@ -7,9 +7,10 @@ current-authorized records through a narrow authenticated MCP interface.
 External Claude Code and Codex are candidate clients, not yet verified integrations.
 KeepTabs does not invoke them, run models or require provider API keys.
 
-> **Phase 1, Slice 1 implemented locally.**
+> **Phase 1, Slices 1 and 2 implemented locally with synthetic data.**
 > FastAPI + React, established OIDC, private workspace provisioning, revocable
-> server-side sessions and PostgreSQL tenant isolation. No task or MCP features yet.
+> server-side sessions and PostgreSQL tenant isolation. Durable Inbox adds private
+> capture, editing, archive, immutable history and permanent deletion. No task or MCP features yet.
 > The owner closed Phase 0 and accepted PR #1 enforcement evidence and its
 > documented solo-maintainer push-protection bypass limitation, subject to reviewing
 > bypass alerts. The revision 3 architecture and security invariants stay binding.
@@ -42,6 +43,7 @@ scripts/check.sh             # preserve Phase 0 checks plus real PostgreSQL/OIDC
 
 See [local setup and external OIDC configuration](docs/local-development.md),
 [verification evidence and known container advisories](docs/security/slice1-verification.md),
+[Durable Inbox verification](docs/security/slice2-verification.md),
 and [exact dependency review](docs/security/slice1-dependencies.md).
 Local checks do not establish remote GitHub enforcement or production readiness.
 

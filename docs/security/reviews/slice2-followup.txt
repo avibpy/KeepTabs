@@ -1,0 +1,56 @@
+## Verdict: PASS WITH CONDITIONS
+
+I found no remaining code blockers for the local-only synthetic scope. C1–C3 and L1–L7 are closed in source.
+
+The one condition is verification. Before acceptance, record a clean run of the full security suite (real PostgreSQL and Keycloak) and the Playwright suite against this exact snapshot. This was a static review: I ran nothing and infer no test results.
+
+## Closure of earlier findings
+
+| Item | Status | Basis |
+|---|---|---|
+| **C1** purge/edit/archive races | Closed | The `BEFORE UPDATE` pause trigger fires with the row already locked. The tests observe an ungranted advisory lock, then an ungranted `transactionid` lock, before release. All four orderings assert one commit, one conflict, the exact audit operations and the remaining version count. |
+| **C2** inert title rendering | Closed | The test checks the literal title text and the absence of `img`, `script` and `a` elements in the list while the hostile row is visible. React escaping and the CSP agree with this. |
+| **C3** stale CSRF or changed account | Closed | A 403 leads to an explicit refresh that keeps the draft. The workspace header is server-derived and checked before the body is parsed. An account change remounts `Inbox` by `user_id`. The test uses a real second account and a sentinel record. |
+| **L1** insert guard | Closed | Invalid initial version, archived and deleted states are rejected, with `P0001` asserted. |
+| **L2** read locks | Closed | Read and history lock the head first, and list uses `FOR SHARE OF r`. The read/purge race is lock-observed. List and history have no race test of their own (N3). |
+| **L3** actual body bytes | Closed | The direct ASGI test sends two messages with no length or transfer-encoding header. It asserts a 413 and that downstream is never reached. |
+| **L4** privilege denial | Closed | SQLSTATE `42501` is asserted. The audit insert uses a matching tenant context, so it tests the missing grant rather than RLS. |
+| **L5** final authorization | Closed | `final_reached` is asserted. A slow first check fails the test rather than passing it falsely. |
+| **L6** startup check | Closed | All four tables must exist, be non-owned, and have RLS enabled and forced. A missing table also stops startup. The negative test covers `NO FORCE` on `records` only. |
+| **L7** credential patterns | Closed | Encrypted PKCS#8 and PGP private key blocks match, and the UI copy makes no completeness claim. The new patterns lack tests (N3). |
+
+## Remaining findings (all Low, non-blocking)
+
+**N1. A NULL expected version bypasses the purge conflict check**
+- **Location:** `0003_private_inbox.sql`, `auth.purge_record`
+- **Issue:** `head.current_version <> expected` evaluates to NULL when `expected` is NULL, so the purge proceeds.
+- **Reach:** HTTP and service callers cannot trigger this because both validate a strict integer. It needs direct SQL as the runtime role, and still affects only records in the bound context.
+- **Correction:** Use `IS DISTINCT FROM`, and add a direct-SQL regression test. This matters more once another adapter reuses the function.
+
+**N2. A list can briefly omit a record being edited in another session**
+- **Location:** `service.py`, `listing`
+- **Issue:** If `FOR SHARE OF r` waits on a concurrent edit, PostgreSQL rechecks the updated head against the previously joined version row. `v.version = r.current_version` then fails and the row is dropped.
+- **Impact:** This is a transient consistency fault. It causes no disclosure or data loss, and a reload corrects it.
+- **Correction:** Select and lock the head IDs first, then join versions in a second statement, as `snapshot(lock=True)` already does.
+
+**N3. Small test gaps**
+- Add lock-observed list/purge and history/purge cases.
+- Add rejection cases for encrypted PKCS#8, PGP and `AKIA` patterns.
+- Assert SQLSTATE in the cross-tenant insert and invalid-head commit tests, which accept any `DBAPIError`.
+- The recursive JSON test expects exactly 422. Depending on the Python and FastAPI versions, a parser `RecursionError` may become a 400 before the middleware handler sees it. Either status is a safe rejection, but the test could fail.
+
+## Other controls reviewed
+
+- **Authorization:** Each service operation authenticates inside its transaction and again before commit or release. Session, user and workspace locks are held throughout, so revocation cannot slip between the final check and commit.
+- **Isolation:** Explicit tenant and owner predicates back up forced RLS. Context is transaction-local, and a missing context or request ID fails closed.
+- **Integrity:** The runtime role cannot update or delete versions, or write audit rows directly. Deferred checks reject a head without its version and a tombstone that still has payload. Audit rows hold metadata only and commit atomically with the change.
+- **CSRF and validation:** All four mutations require the exact origin, a JSON content type and the session's CSRF token. Unknown identity, trust and channel fields are rejected.
+- **Test realism:** The database tests use the real restricted PostgreSQL role. The wrapper authorities inject timing or denial around real sessions and do not mock the database.
+- **Future reuse:** The service is transport-independent and denies any non-browser channel by default. There is no MCP endpoint.
+
+## Accepted limits
+
+- **Purge:** It removes live SQL payload rows. It does not establish erasure from WAL, backups, dead tuples or SSD media.
+- **Identity:** A browser session, even within the 15-minute freshness window, does not prove human presence.
+- **Runtime role:** It can set its own RLS context, so RLS does not contain a fully compromised application process.
+- **Java CA High CVE:** It remains unfixed under a temporary exception. That exception expires on 2026-12-31, 14 days from today, and needs remediation or an explicit new decision by then.

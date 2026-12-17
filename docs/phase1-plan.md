@@ -1,6 +1,10 @@
 # Phase 1 execution plan
 
-Status: **Owner accepted; Slice 1 implemented. Later slices remain unimplemented.** Date: 2026-12-14.
+Status: **Owner accepted; Slices 1 and 2 implemented locally with synthetic data. Later slices remain unimplemented.** Updated: 2026-12-17.
+
+The owner separately authorized Durable Inbox, including edit/archive, immutable history,
+permanent deletion and concurrency controls from later milestones. See the concise
+[Slice 2 verification](security/slice2-verification.md); this does not activate other later-slice features.
 
 The owner closed Phase 0, accepted PR #1 enforcement evidence and authorized
 Phase 1, including the documented solo-maintainer push-protection bypass limitation

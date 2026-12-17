@@ -1,0 +1,54 @@
+# Verdict: PASS WITH CONDITIONS
+
+I found no Critical, High or Medium exploitable failure in the supplied Slice 2 source, and **nothing here blocks local-only synthetic development**. The conditions are mostly gaps in test evidence, plus one UI recovery defect. This was a static review: I ran nothing and did not confirm that any test passes.
+
+## Conditions (complete before claiming these controls are verified)
+
+**C1. Low: edit/purge concurrency has no test**
+- **Location:** `tests/security/test_inbox.py`, `test_simultaneous_edits_have_one_winner`
+- **Issue:** Only edit/edit is tested, and the barrier sits before the service call, so overlap inside the transactions isn't guaranteed. Nothing races purge against edit or archive.
+- **Code assessment:** The implementation looks correct. Edit uses a conditional `UPDATE` on version and `deleted_at`. Purge uses `FOR UPDATE` and then compares versions.
+- **Correction:** Use two sessions and a database-observed lock wait, as `test_auth_revocation_race.py` does. Test both orderings. Assert one winner, no remaining payload after a purge win, and matching audit rows.
+
+**C2. Low: the inert-rendering test is close to vacuous**
+- **Location:** `web/tests/inbox.spec.ts`, `hostile` payload
+- **Issue:** `<script>` inserted through `innerHTML` does not execute, so the `window.attacked` check could pass even with an unsafe HTML sink. The payload is also only in the description (a textarea), never in the title, which is rendered in the record list.
+- **Code assessment:** The rendering is safe. React escapes the text, there is no raw HTML sink, and CSP adds another layer.
+- **Correction:** Put `<img src=x onerror=...>` and link markup in the title. Assert that the literal text is visible and that no `img`, `script` or `a` element was created from it.
+
+**C3. Low: the UI cannot recover from CSRF rotation**
+- **Location:** `web/src/Inbox.tsx`, `api()`
+- **Issue:** Signing in again from another tab replaces the cookie and CSRF token. If the old tab has not yet received a 401, its next save returns 403. Only a 401 sets `expired`, so the user gets a generic error with no refresh control and may lose the draft. The 15-minute freshness limit makes this likely.
+- **Related issue:** If the other tab signs in as a different user, GETs in the old tab can show that user's records under the stale UI identity. This is not a server authorization bypass, because the browser holds that user's valid session and stale-token writes fail.
+- **Correction:** On 403, offer the session refresh flow without automatically replaying the mutation. Detect identity changes before rendering fetched data, for example by checking an expected user ID.
+
+## Other findings (Low, non-blocking)
+
+| # | Location | Issue | Correction |
+|---|---|---|---|
+| L1 | `0003_private_inbox.sql`, `guard_record_change` | The guard covers only `UPDATE`. Direct runtime SQL could insert a head with `deleted_at` already set and no versions. That passes `verify_record_head` and creates an unaudited tombstone. It is not reachable through the API and exposes no payload. | Add a `BEFORE INSERT` guard requiring version 1, not archived and `deleted_at IS NULL`. |
+| L2 | `records/service.py`, `read` | Final authorization rechecks the session, not the record. A purge from another session can commit after the snapshot, so the owner may receive content just after deletion. There is no cross-tenant exposure. | Lock the head `FOR SHARE` during payload reads, or document this as the delivery linearization point. |
+| L3 | `test_actual_body_bytes_bounded_and_recursive_json_rejected` | The no-length request probably uses `Transfer-Encoding`, which `boundary` also rejects with 413. The test could therefore pass without `RequestLimits`. | Test `RequestLimits` directly with multi-message ASGI input and no length or transfer-encoding header. |
+| L4 | `test_runtime_cannot_mutate_history_or_audit` | Any `DBAPIError` passes, including errors unrelated to privileges. | Assert SQLSTATE `42501`. |
+| L5 | `test_real_session_expiry_before_delivery_rolls_back` | If setup takes over 1 second, the initial authorization fails and the test still passes. | Assert that the final `require` call was reached. |
+| L6 | `db/store.py`, `validate_runtime_role` | The startup check covers ownership of `workspaces` only. | Include `records`, `record_versions` and `audit_events`, plus their forced-RLS flags. |
+| L7 | `records/models.py`, `SECRET` | Detection misses encrypted PKCS#8 and PGP private keys, among others, while the UI says text "cannot contain credentials". | Describe it as best-effort and extend the patterns. |
+
+## Controls that hold up on static review
+
+- **Authorization:** Every service operation resolves the session inside its business transaction and again before commit or release. User, workspace and session locks are held throughout, so revocation serializes with the operation. Expiry is rechecked against the current clock.
+- **Tenant and object isolation:** Queries filter by tenant and owner. Forced RLS also applies to the `SECURITY DEFINER` functions because their owner lacks `BYPASSRLS`. Pagination cursors are ownership-checked.
+- **Pooled connections:** Context is transaction-local, and missing context fails closed.
+- **Grants:** Runtime cannot update or delete versions, delete heads, or write audit rows directly. Trigger functions are not executable by `PUBLIC`.
+- **Versions and audit:** The deferred head check and audit triggers make head, version and audit changes atomic. Audit rows contain field names, not content.
+- **Purge:** All version payloads are deleted in the same transaction as the tombstone and audit row.
+- **CSRF and validation:** Mutations require an exact Origin, JSON and the session's CSRF token. Unknown fields are rejected, and validation errors do not echo input.
+- **Test realism:** Security fixtures use real PostgreSQL with the actual runtime role. The final-denial wrappers are test doubles around real sessions, and the expiry test uses real database expiry.
+
+## Residual limits
+
+- **RLS trust boundary:** RLS protects against query mistakes, not a compromised runtime. That role can set its own context values and call `purge_record`.
+- **Erasure:** Purge removes live SQL payloads. It does not establish erasure from dead tuples, WAL, backups or SSD media.
+- **Human presence:** A valid browser session, Origin and CSRF token do not prove human presence or intent, including for purge.
+- **Java CA CVE:** This remains an unfixed, accepted exception. It expires on 2026-12-31, 14 days from today, and needs a fix or an explicit new decision by then.
+- **Future MCP:** The service is reusable, and no MCP endpoint is present. However, `channel` is self-declared by the authority object, `Action` does not yet restrict anything, and audit `actor_id` is copied from the owner. A future gateway needs server-bound channel identity, enforced scopes and separate actor attribution.

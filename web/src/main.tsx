@@ -1,8 +1,8 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
+import { Inbox, type Identity } from './Inbox';
 
-type Identity = { user_id: string; workspace_id: string; csrf_token: string };
 type Session = { state: 'loading' } | { state: 'signed-out' } |
   { state: 'signed-in'; identity: Identity } | { state: 'unavailable' };
 
@@ -56,29 +56,39 @@ function App() {
     finally { setBusy(false); }
   }
 
+  async function refreshSession() {
+    const updated = await me();
+    if (updated.state === 'signed-in') { setSession(updated); return true; }
+    return false;
+  }
+
   return <div className="shell">
     <header>
       <a className="brand" href="/" aria-label="KeepTabs home"><span className="mark" aria-hidden="true"><i /><i /><i /></span>KeepTabs</a>
       <span className="private"><span aria-hidden="true">◌</span> Private workspace</span>
     </header>
-    <main>
+    {session.state === 'signed-in' ? <>
+      <div className="session-bar"><button className="text-button" disabled={busy} onClick={logout}>Sign out of workspace ↗</button></div>
+      {error && <p className="error" role="alert">{error}</p>}
+      <Inbox key={session.identity.user_id} identity={session.identity} refreshSession={refreshSession} />
+    </> : <main>
       <div className="eyebrow">A CLEARER PLACE TO BEGIN</div>
-      <h1>{session.state === 'signed-in' ? <>Welcome to<br />your own space.</> : <>A little space.<br />A clearer mind.</>}</h1>
+      <h1><>A little space.<br />A clearer mind.</></h1>
       <p className="intro">Keep what matters close.<br />One private place to find your footing.</p>
       <section className="card" aria-labelledby="card-title" aria-busy={busy || session.state === 'loading'}>
-        <div className="card-icon" aria-hidden="true">{session.state === 'signed-in' ? '✓' : '↗'}</div>
+        <div className="card-icon" aria-hidden="true">↗</div>
         <div>
-          <h2 id="card-title">{session.state === 'signed-in' ? 'You’re in. This space is yours.' : 'Start with your private workspace'}</h2>
-          <p>{session.state === 'signed-in' ? 'Your private workspace is ready. A clear beginning for the things you want to keep track of.' : 'Sign in to open your workspace. Your space stays private to your account.'}</p>
+          <h2 id="card-title">Start with your private workspace</h2>
+          <p>Sign in to open your workspace. Your space stays private to your account.</p>
         </div>
         {session.state === 'loading' && <p role="status">Opening your workspace…</p>}
         {session.state === 'unavailable' && <><p role="alert">Your workspace is temporarily unavailable.</p><button onClick={() => location.reload()}>Try again <span aria-hidden="true">↗</span></button></>}
         {session.state === 'signed-out' && <button disabled={busy} onClick={login}>{busy ? 'Opening sign-in…' : 'Sign in'}<span aria-hidden="true">↗</span></button>}
-        {session.state === 'signed-in' && <button className="secondary" disabled={busy} onClick={logout}>{busy ? 'Signing out…' : 'Sign out of workspace'}<span aria-hidden="true">↗</span></button>}
+
         {error && <p className="error" role="alert">{error}</p>}
       </section>
       <p className="footnote"><span aria-hidden="true">◇</span> Yours by default. No AI connection needed.</p>
-    </main>
+    </main>}
     <footer><span>A place for what’s next.</span><span>KEEPTABS / 01</span></footer>
   </div>;
 }
