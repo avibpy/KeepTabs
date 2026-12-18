@@ -23,8 +23,9 @@ Current phase: **Phase 1 (private personal workspace), owner-authorized 2026-12-
 Phase 0 is closed; the owner accepted the enforcement evidence in PR #1 and the
 documented solo-maintainer push-protection bypass limitation, subject to reviewing
 bypass alerts. Follow `docs/phase1-plan.md`; the revision 3 architecture and all
-security invariants remain binding. Implementation is currently limited to Slices 1 and 2 (Durable Inbox);
-task management and later slices require a new scoped task. MCP requires separate authorization.
+security invariants remain binding. Slices 1 and 2 are accepted for isolated local development with synthetic data.
+Slice 3 (Record Organization) is owner-authorized; use the existing record service.
+MCP remains unimplemented and requires a separate Slice 4 implementation task.
 Do not introduce managed execution,
 provider keys, consequential approvals/dispatch, organization-wide ingestion,
 attachments, URL fetching, vectors or response caching for the MVP.

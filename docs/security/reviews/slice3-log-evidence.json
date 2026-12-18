@@ -1,0 +1,19 @@
+{
+  "observed_server_stdout_stderr_bound_to_log": true,
+  "postgres_positive_control_captured": true,
+  "postgres_capture_bytes": 45387,
+  "settings_observed_as_runtime_role": true,
+  "observed_running_server_no_access_log": true,
+  "observed_running_server_no_proxy_headers": true,
+  "started_at": "2026-12-17T09:44:44.623929+00:00",
+  "authenticated_actual_search_and_count_requests": true,
+  "query_and_tag_absent_from_app_and_postgresql_logs": true,
+  "launch_access_logging_disabled": true,
+  "proxy_headers_disabled": true,
+  "reference_environment_has_no_reverse_proxy": true,
+  "postgres_statement_logging": "none",
+  "postgres_error_parameter_logging": "0",
+  "sentinel_sha256": "28459b9a4ccf4fdbba4415ede80006b3c60049afa1e5d4fb578b618c161c9527",
+  "app_log_sha256": "f76018f3b5bfdee1ba1b9452c075ceb5520f6e5bc7c4710b6e1a5630f18a7562",
+  "database_window_sha256": "b742a8fda1aa6fdf318349a5baf1374078b6443db0e0617c4f3c1d7d0abe55a0"
+}

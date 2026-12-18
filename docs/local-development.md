@@ -112,3 +112,35 @@ For a database restart, restart the reference IdP as well so its JDBC pool does
 not retain stale connections; `scripts/local.sh stop` then `setup-ci` starts both
 against the preserved volume. An IdP reconnect error fails sign-in closed; retry
 only after the reference services are ready. [Verification and operating limits](security/slice2-verification.md).
+
+## Record Organization
+
+Capture still needs only a title. Expand **Organize** to set a type, status,
+priority, tags or deadline. Defaults are note / open / normal / no tags / no
+deadline. Archived records stay read-only. Closed records must be saved as open
+before moving to a different status; the editor offers server-provided transitions.
+
+Deadlines require an explicit offset at the API and are stored as UTC instants.
+The editor and deadline filter inputs are labeled UTC; local equivalents are
+shown for reference. Date-only, naive and unknown-offset (`-00:00`) values are
+rejected. Deadline ranges include the start and exclude the end. API microsecond
+values are preserved on unrelated edits; changing the native field uses milliseconds.
+
+Search matches literal substrings in current titles/descriptions, ignoring ASCII
+case using PostgreSQL C collation. `%` and `_` are literal, not wildcards. Other
+Unicode forms/case variants match exactly; full Unicode search is not claimed.
+Tags trim, normalize NFC, casefold and deduplicate (10 tags, 32 characters / 96
+UTF-8 bytes each). The suggestion list contains at most 100 sorted private tags;
+the free-text filter can still match tags outside that suggestion set.
+
+Overview counts apply to the active filters: outstanding means open, in progress
+or waiting; urgent is outstanding + urgent priority; overdue is outstanding + a
+past deadline measured by the database; waiting means outstanding + waiting.
+Archived/closed records are excluded. Failed views show unavailable counts, not
+stale totals. The current implementation locks the authorized private record set
+before filtering/counting; large-workspace throughput is not verified.
+
+Read-only source metadata identifies the server-observed browser channel,
+version actor/time and untrusted classification. It is not complete external
+provenance or authority to disclose a record through a future gateway. No MCP
+endpoint, tool, connection credential or scope expansion is implemented.

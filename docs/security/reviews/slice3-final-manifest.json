@@ -1,0 +1,66 @@
+{
+  "base": "4cf21a7",
+  "review_input_sha256": "bab82b755e844c33d2ec282aefa48790439e11ef9202bf2840ea0ceae211104a",
+  "files": [
+    {
+      "path": "scripts/local.sh",
+      "sha256": "8a066e1c7a17ee1411f71d5a67906b9e7eb6f75afb44b31ee5f395e7e70c7837"
+    },
+    {
+      "path": "local/compose.yaml",
+      "sha256": "7f5e3414181a5f0bcc8f0e7713ada11b688ec2628799573878d6708ca1d5ba67"
+    },
+    {
+      "path": "src/keeptabs/app.py",
+      "sha256": "9e9399b64ab82798fe3965e484101bc4e0886d0f97605f32911fd110dac4ecb3"
+    },
+    {
+      "path": "src/keeptabs/db/store.py",
+      "sha256": "bfe0e54dd15fbb0c8d75148813b9d6f8770d585093e2c8d250703d4e369173da"
+    },
+    {
+      "path": "web/src/Inbox.tsx",
+      "sha256": "30a7d8541d7cf358b4a083d355c6fa388ab93fe7b5668b493ce47532802288f9"
+    },
+    {
+      "path": "web/src/OrganizationFields.tsx",
+      "sha256": "63d77be5089ed8ff0bc03c51625cbb568e2ebd8e22fd437afbb6c8961687c6f6"
+    },
+    {
+      "path": "web/src/RecordFilters.tsx",
+      "sha256": "6779015e44572a782ab786ad6f3658634a82cc634b27076100c598407bf6f616"
+    },
+    {
+      "path": "web/tests/organization.spec.ts",
+      "sha256": "c21256986b9789a420fe94546bb5675655dcf8c652f1e8890d438a84bb85ebb5"
+    },
+    {
+      "path": "web/tests/inbox.spec.ts",
+      "sha256": "29d2c7d169a679fa3213c25df413cb0392b244f82c351b816269b2761ea84069"
+    },
+    {
+      "path": "docs/security/reviews/slice3-log-script.txt",
+      "sha256": "4aec299cfecf138cac42e3cae1d712962371835ebea19ed55a5f96192e940b5d"
+    },
+    {
+      "path": "docs/security/reviews/slice3-log-result.txt",
+      "sha256": "766d19457de10eff728a7f1e9bdb74dcffebacce9c044c066b7c2b62ea5b1e13"
+    },
+    {
+      "path": "docs/security/reviews/slice3-log-evidence.json",
+      "sha256": "1c39a57de4506a8a8ac8719f9e80a12e39aea8b7ead585de9e7d28c6f5ac4bfa"
+    },
+    {
+      "path": "docs/security/reviews/slice3-upgrade-script.txt",
+      "sha256": "cf76d1e212ebd1ef7998a2adfab527dc52e799ba044f1653da913ef0c4cbe3b5"
+    },
+    {
+      "path": "docs/security/reviews/slice3-upgrade-result.txt",
+      "sha256": "4cdffd593ac038484f457d19995a35d09dcfb8ae3d1866084bb4b0e6af217fb7"
+    },
+    {
+      "path": "docs/security/reviews/slice3-upgrade-evidence.json",
+      "sha256": "aeec287d669c1f026391ee1b25219a4ee403f5af76986f203d42071f4bfcb40c"
+    }
+  ]
+}

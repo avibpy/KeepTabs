@@ -1,0 +1,42 @@
+**Verdict: PASS WITH CONDITIONS**
+
+I found no concrete source blocker. This is a static review of the supplied text only. I executed nothing, and the logs are evidence you supplied.
+
+| Item | Status |
+|---|---|
+| N1 private query logging | Closed for the local reference stack, with a wording correction |
+| N2 populated migration | Closed for data preservation, with a wording correction |
+| N3 conflict notice | Closed |
+| N4 Unicode tag limits | Closed |
+| Final full suite | **Open** |
+
+**N1: logging**
+- The `ps` assertions, `--no-access-log`, `hide_parameters=True`, `log_statement=none` and `log_parameter_max_length_on_error=0` support the claim. The supplied launch script and compose file show no reverse proxy.
+- **The PostgreSQL log window was empty.** `database_window_sha256` (`e3b0c442…b855`) is the SHA-256 of zero bytes. This fits with logging being disabled, but the absence check on that side is vacuous. It can't distinguish "nothing logged" from "nothing captured", for example because of a clock offset with `--since`.
+- The PostgreSQL conclusion therefore rests mainly on the settings, which were read through the operator connection rather than the runtime role.
+- The script doesn't show that `.context/app.log` is the output of the inspected process.
+
+**N2: migration**
+- The before/after comparison covers IDs, owner, version, title, description, archived state and `created_at` for two legacy versions across 0003 to 0004.
+- Defaults are asserted on the current legacy version only. Version 1 is shown to be unchanged by the later edit.
+- **`new_version_audit_source_and_purge_verified` overstates the script.** It never queries audit rows. Purge is supported only by the call succeeding and the tag list becoming empty, not by a failed read or row counts.
+
+**N3: conflict notice**
+- The notice depends only on `conflict && selected`. Applying filters clears `error` but not `conflict`, and `reset` clears it after a successful reload.
+- The strengthened browser case applies filters before recovering, so it exercises the reported failure.
+
+**N4: tag limits**
+- HTML `maxLength` counts UTF-16 units. A tag of 32 supplementary characters needs 64, and ten such tags with `, ` separators need 658, which is within 700.
+- The browser case covers 24 emoji, not the 32-character boundary. Server tag validation wasn't in this bundle, so I can't confirm that boundary end to end.
+
+**Conditions to close**
+1. Supply the completed full-check logs from after the final frontend changes, with exit status and counts, bound to a source manifest that matches the reviewed files. The earlier 417-test result doesn't substitute for this. Any failure or later source change reopens the review.
+2. Record that the PostgreSQL window was zero bytes and describe that result as configuration-based, or rerun with a harmless positive-control log entry.
+3. Narrow the N2 evidence label to what was asserted, or cite the specific final-suite tests covering audit and purge.
+
+Conditions 2 and 3 are evidence accuracy corrections and need no source change. The eight browser cases are reported as passing, but that log doesn't itself show the strict TLS configuration. The mutation log is a summary only, so I give it little weight.
+
+**Restrictions retained**
+- The accepted architecture stays frozen, with local and synthetic data only and no MCP.
+- The Java High exception expires 2026-12-31, **14 days from today**. This review doesn't extend it.
+- Permanent purge remains limited to SQL-level deletion, with no claim about backups, WAL, snapshots or storage remnants.

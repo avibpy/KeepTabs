@@ -5,12 +5,14 @@ from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 from sqlalchemy import Engine
 
 from keeptabs.auth.browser import SESSION_COOKIE, digest, require_origin
 from keeptabs.config import Settings
 from keeptabs.records.authorization import AccessDenied, Action, BrowserSession
 from keeptabs.records.models import Content, Edit, ExpectedVersion, Page, Record, Revision
+from keeptabs.records.organization import ORGANIZATION_FIELDS, Counts, Filters, Organization
 from keeptabs.records.service import InvalidRecord, RecordMissing, RecordService, VersionConflict
 
 
@@ -41,6 +43,21 @@ def install_records(app: FastAPI, engine: Engine, settings: Settings) -> None:
         ):
             raise HTTPException(422, "Invalid request")
 
+    def criteria(request: Request, *, pagination: bool = False) -> Filters:
+        fields = set(Filters.model_fields)
+        query(request, fields | {"archived"} | ({"cursor", "limit"} if pagination else set()))
+        try:
+            return Filters.model_validate(
+                {key: value for key, value in request.query_params.items() if key in fields}
+            )
+        except ValidationError:
+            raise HTTPException(422, "Invalid request") from None
+
+    def classification(value: Content) -> Organization:
+        return Organization.model_validate(
+            value.model_dump(include=set(ORGANIZATION_FIELDS), exclude_unset=True)
+        )
+
     @app.exception_handler(AccessDenied)
     async def deny(request: Request, error: AccessDenied) -> Response:
         return JSONResponse({"detail": "Sign in required"}, status_code=401)
@@ -67,6 +84,7 @@ def install_records(app: FastAPI, engine: Engine, settings: Settings) -> None:
             value.title,
             value.description,
             request.state.request_id,
+            organization_fields=classification(value),
         )
 
     @app.get("/api/records", response_model=Page)
@@ -77,13 +95,31 @@ def install_records(app: FastAPI, engine: Engine, settings: Settings) -> None:
         cursor: UUID | None = None,
         limit: int = Query(default=20, ge=1, le=50),
     ) -> Page:
-        query(request, {"archived", "cursor", "limit"})
+        filters = criteria(request, pagination=True)
         return service.listing(
             authority(request, response, Action.READ),
             request.state.request_id,
             archived=archived,
             cursor=cursor,
             limit=limit,
+            filters=filters,
+        )
+
+    @app.get("/api/records/counts", response_model=Counts)
+    def counts(request: Request, response: Response, archived: bool = False) -> Counts:
+        filters = criteria(request)
+        return service.counts(
+            authority(request, response, Action.READ),
+            request.state.request_id,
+            filters=filters,
+            archived=archived,
+        )
+
+    @app.get("/api/records/tags", response_model=list[str])
+    def tags(request: Request, response: Response, archived: bool = False) -> list[str]:
+        query(request, {"archived"})
+        return service.tags(
+            authority(request, response, Action.READ), request.state.request_id, archived=archived
         )
 
     @app.get("/api/records/{identifier}", response_model=Record)
@@ -103,6 +139,7 @@ def install_records(app: FastAPI, engine: Engine, settings: Settings) -> None:
             value.title,
             value.description,
             request.state.request_id,
+            organization_fields=classification(value),
         )
 
     @app.post("/api/records/{identifier}/archive", response_model=Record)

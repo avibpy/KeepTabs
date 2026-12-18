@@ -27,7 +27,7 @@ def create_db(settings: Settings) -> Engine:
         connect_args={
             "connect_timeout": 5,
             "options": "-c statement_timeout=10000 "
-            "-c lock_timeout=3000 -c idle_in_transaction_session_timeout=10000",
+            "-c lock_timeout=3000 -c idle_in_transaction_session_timeout=10000 -c timezone=UTC",
         },
     )
 

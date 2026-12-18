@@ -1,18 +1,16 @@
 """Shared record validation and inert response models."""
 
-import re
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 
-SECRET = re.compile(
-    r"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY(?: BLOCK)?-----"
-    r"|AKIA[A-Z0-9]{16}"
-)
+from keeptabs.records.organization import Organization, Status
+from keeptabs.records.text import SECRET as SECRET
 
 
-class Content(BaseModel):
+class Content(Organization):
     model_config = ConfigDict(extra="forbid", strict=True)
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=10000)
@@ -44,7 +42,16 @@ class Edit(Content, ExpectedVersion):
     pass
 
 
-class Record(BaseModel):
+class Source(BaseModel):
+    channel: Literal["browser"]
+    actor_id: UUID
+    recorded_at: datetime
+    trust: Literal["untrusted"]
+
+
+class Record(Organization):
+    source: Source
+    allowed_statuses: list[Status]
     id: UUID
     version: int
     version_id: UUID
@@ -55,7 +62,7 @@ class Record(BaseModel):
     updated_at: datetime
 
 
-class Summary(BaseModel):
+class Summary(Organization):
     id: UUID
     version: int
     title: str

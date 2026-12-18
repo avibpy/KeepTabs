@@ -1,0 +1,374 @@
+{
+  "verified_at": "2026-12-17T09:53:06.627731+00:00",
+  "base_commit": "4cf21a7d0b662c65e097a05ce0c9e9cc980a59ef137786a72280e71d220af386",
+  "scope": "isolated localhost; synthetic data only",
+  "tests": {
+    "all": 417,
+    "security": 416,
+    "browser_strict_tls": 8,
+    "expected_control_mutation_failures": 2
+  },
+  "full_check_exit": 0,
+  "python_npm_vulnerabilities": 0,
+  "workflow_findings": 0,
+  "source_files": [
+    {
+      "path": "local/Dockerfile.postgres",
+      "sha256": "e72989b95eedf7bcee27b26db760c1fb0b79bab587813430db5f9ca764297eb4"
+    },
+    {
+      "path": "local/compose.yaml",
+      "sha256": "7f5e3414181a5f0bcc8f0e7713ada11b688ec2628799573878d6708ca1d5ba67"
+    },
+    {
+      "path": "local/configure.py",
+      "sha256": "42b20463e32a3f29b2a0c168d52d47e42fe02d3b675ddaf191d895e73de6bfdb"
+    },
+    {
+      "path": "local/database.py",
+      "sha256": "59dc2114748702d1fb60aa2f6b159ff68bba51c0d760c8e0af6c0e479f039fdf"
+    },
+    {
+      "path": "local/image.py",
+      "sha256": "05735b0879dc571f283f4485ded14dca637f60f33b37394890e743af20a3137a"
+    },
+    {
+      "path": "local/wait.py",
+      "sha256": "fdd4de20733e67a2772fac0d3d492761d33789d55d71ef6c423fdc031276450d"
+    },
+    {
+      "path": "migrations/env.py",
+      "sha256": "bccda0df744a14abb8d41cd51e68cd76db7b53324453268189b722856d259e21"
+    },
+    {
+      "path": "migrations/versions/0001_identity_workspace.py",
+      "sha256": "74c802eafdc8d9801eb76fbbeb4ca330e50ca9f43d7ea5ec4703bb08a2f1027c"
+    },
+    {
+      "path": "migrations/versions/0001_identity_workspace.sql",
+      "sha256": "07b3a6f92f4074691dace6cf47c23f2fbf8d134775401c2782ca85e7b4fa2f6f"
+    },
+    {
+      "path": "migrations/versions/0002_auth_hardening.py",
+      "sha256": "e29e7266d33aca935075dfc820544d864b5171f8306a798daf9d293812eea405"
+    },
+    {
+      "path": "migrations/versions/0002_auth_hardening.sql",
+      "sha256": "16ce9c1d24e0c91e25a4fe1e09bde6aeeaa2dd2ce1936b27c7351d22a9c822fd"
+    },
+    {
+      "path": "migrations/versions/0003_private_inbox.py",
+      "sha256": "21c53d17ab17e0ebbc5a190c227f3566c68afe609e4f973c5433330eca91d8a0"
+    },
+    {
+      "path": "migrations/versions/0003_private_inbox.sql",
+      "sha256": "563bfc8fe0d7f737d3b9270e0d46c7f5c4c1306fb64454f32142f5cda668781b"
+    },
+    {
+      "path": "migrations/versions/0004_record_organization.py",
+      "sha256": "25f44e40e77a213e7c8b74cdcd806c1a4d45b6cbfdeb8953e58a0bca60d34389"
+    },
+    {
+      "path": "migrations/versions/0004_record_organization.sql",
+      "sha256": "be1c95d399a684d386ed0e4b948560844f7e1634f84728b079962fca11a528ba"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "d333282d31150fc372ebb41ede9f9e3a987b9b09c8fb70f4b9347ec745b6c40a"
+    },
+    {
+      "path": "scripts/check.sh",
+      "sha256": "d94f1abbec6da85d320669abf0fe2eacec458698729964fe0f22de4e362e9eaf"
+    },
+    {
+      "path": "scripts/local.sh",
+      "sha256": "8a066e1c7a17ee1411f71d5a67906b9e7eb6f75afb44b31ee5f395e7e70c7837"
+    },
+    {
+      "path": "src/keeptabs/__init__.py",
+      "sha256": "4f2159940894daec7d35aab2c4a115293a197c56de9cef747d77c6dffb615f74"
+    },
+    {
+      "path": "src/keeptabs/app.py",
+      "sha256": "9e9399b64ab82798fe3965e484101bc4e0886d0f97605f32911fd110dac4ecb3"
+    },
+    {
+      "path": "src/keeptabs/auth/__init__.py",
+      "sha256": "02763f7f9734a27ecfe1e257a898fa97c22e54cd2b9b5f3f419140dbb4d31220"
+    },
+    {
+      "path": "src/keeptabs/auth/browser.py",
+      "sha256": "d2c8959f7c1d0597ed7a2a1f0779fe51837021dcfba25b134ee0eeb1ee5e471d"
+    },
+    {
+      "path": "src/keeptabs/auth/limits.py",
+      "sha256": "4ac9e6813368fd012574e639db5586bd159b2320660963bcf84ebe41191c5e1c"
+    },
+    {
+      "path": "src/keeptabs/auth/oidc.py",
+      "sha256": "425504c089582b006c8b9e06ea8983cf964863329c3a5c73a3aa558d294bcb66"
+    },
+    {
+      "path": "src/keeptabs/auth/transport.py",
+      "sha256": "c7b88253992e18b33323744df3e785dbbfe1d9db0d1cbf945a1d9618ce8cc795"
+    },
+    {
+      "path": "src/keeptabs/config.py",
+      "sha256": "21b6b6c997f9287526a4c6612bd8928d8db0c47af24f01748d042b2e789743d4"
+    },
+    {
+      "path": "src/keeptabs/db/__init__.py",
+      "sha256": "e8b346b28e55bb11b80a2ac3a9d747acb38a90610c8740c4c24745f97b1c4ac6"
+    },
+    {
+      "path": "src/keeptabs/db/store.py",
+      "sha256": "bfe0e54dd15fbb0c8d75148813b9d6f8770d585093e2c8d250703d4e369173da"
+    },
+    {
+      "path": "src/keeptabs/manage.py",
+      "sha256": "f772b4df2229c8ca235100c3b28e3b8450227430635b388631126b8824940390"
+    },
+    {
+      "path": "src/keeptabs/py.typed",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/keeptabs/records/__init__.py",
+      "sha256": "992c37f2ef8b3b4cba64b6ebb5775a3905bd35fb7a599042a1b568d08ce281e5"
+    },
+    {
+      "path": "src/keeptabs/records/authorization.py",
+      "sha256": "7b28232f31ad5924b54f73a5fe641a2aac393778195ad5a277000d74cc770700"
+    },
+    {
+      "path": "src/keeptabs/records/models.py",
+      "sha256": "24e86cb79a517356d67c0f485e251e182109fbd1137359d2f888f37309d0d090"
+    },
+    {
+      "path": "src/keeptabs/records/organization.py",
+      "sha256": "77d8e806d853d49c67927db09910946a28e25ad3edd371ecf4262a7a2e534beb"
+    },
+    {
+      "path": "src/keeptabs/records/queries.py",
+      "sha256": "339b9d51793eaa7568d6dda22333e588e001be28dcdd9075a548877889040c38"
+    },
+    {
+      "path": "src/keeptabs/records/routes.py",
+      "sha256": "e85da95bd61abbfe744406e2c90050decfdb14f8e4392ade443a3830ab24568e"
+    },
+    {
+      "path": "src/keeptabs/records/service.py",
+      "sha256": "5f9903520a9b686e7623feb8784dd44de2f29c5b9c99496f1106756bd07c46dc"
+    },
+    {
+      "path": "src/keeptabs/records/text.py",
+      "sha256": "5e6fa1de8b3fd11dcb2313d5a3fd25964f5c812cd77d577e2c97978f282bceb6"
+    },
+    {
+      "path": "tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": "ec090ce40399ce7f5291db318eded109305f59aee97d521b9019a5221f98a8b2"
+    },
+    {
+      "path": "tests/security/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/security/conftest.py",
+      "sha256": "c2168662a2b422e2d0fce2f9feb157d6f58247aeb7f6f60b8901ffa157b0abf0"
+    },
+    {
+      "path": "tests/security/oidc_helpers.py",
+      "sha256": "00d66fc6befe2f5c6471958bea4b8390e64ef09df9789a20931636972e9234ae"
+    },
+    {
+      "path": "tests/security/test_auth_hardening.py",
+      "sha256": "8344ef23ada9f114d1a48a584e2ba18be90370f10d29e59704fb3cbe65188894"
+    },
+    {
+      "path": "tests/security/test_auth_revocation_race.py",
+      "sha256": "36733b069de0812327d72cd9d3f8f4f6f30d8223d5859b659d0ffb736789b6de"
+    },
+    {
+      "path": "tests/security/test_browser_auth.py",
+      "sha256": "59b39c03a198814238001adf88d3fd6f1c77f55137aec6917a4079474324a840"
+    },
+    {
+      "path": "tests/security/test_inbox.py",
+      "sha256": "a26e41b7f545768ea48f20a04415996dce9dd6ccf702f6a909f4ecb8e33884be"
+    },
+    {
+      "path": "tests/security/test_inbox_concurrency.py",
+      "sha256": "eb2ee20b3356ef211b7a10e5bb388a586242a2e828ff7c45cfa5dedc09acc530"
+    },
+    {
+      "path": "tests/security/test_oidc_validation.py",
+      "sha256": "29110a0c55f00c6513c36bdc4093c979a4ebeb617b4f8acee30673671b29f38a"
+    },
+    {
+      "path": "tests/security/test_organization.py",
+      "sha256": "b311e7047a439638fecbaec7ba3ecbc48c48e53d82a3e0db611991c4779c626c"
+    },
+    {
+      "path": "tests/security/test_repository_hygiene.py",
+      "sha256": "ac14b8c3d34458e6b7a384afa5db8951c9032983bfa4657b804067a160e2105b"
+    },
+    {
+      "path": "tests/security/test_request_limits.py",
+      "sha256": "8cdf9f4943865b7feb036df19c12918df033f9e9edcc0a874f9e81f975be3dfc"
+    },
+    {
+      "path": "tests/security/test_session_audit.py",
+      "sha256": "a6cd1429005aef3164a608d9122567d3c08a97f7cf08f5c19fcc173989854117"
+    },
+    {
+      "path": "tests/security/test_skip_guard.py",
+      "sha256": "3ba93033055d7307088913040b4efc0d45c31eed4ef83f247a9f336b449c2d1e"
+    },
+    {
+      "path": "tests/security/test_workflow_hardening.py",
+      "sha256": "f9c532e952467c88cb53f0fe83dad9f392d81be47d430e70a13762a5124b586b"
+    },
+    {
+      "path": "tests/security/test_workspace_isolation.py",
+      "sha256": "dc803c502178e8178e275979a713bfe4ced4dad883ba33e439854550901be57d"
+    },
+    {
+      "path": "tests/test_package.py",
+      "sha256": "f2fac62368666a929a83324dbe1a77119c2531459eb122f5b5f0cd3bd067cd13"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "cc424294ed27314e2086494c0e68430ead1f6f7cdf29e12d12a816cdab916e13"
+    },
+    {
+      "path": "web/package-lock.json",
+      "sha256": "aee8ce602a0d80b74604175bd45a72403d0237e06f346d4bd28c42af24647343"
+    },
+    {
+      "path": "web/package.json",
+      "sha256": "6463daa20e4436ba3ebdd1071983f1a87698d2c500dc9776536ccfcdc312a411"
+    },
+    {
+      "path": "web/playwright.config.ts",
+      "sha256": "c0081502c1613f62a8801a974476fe6ea6821a30c77ddefbe713ceba45b7ed53"
+    },
+    {
+      "path": "web/src/Inbox.tsx",
+      "sha256": "30a7d8541d7cf358b4a083d355c6fa388ab93fe7b5668b493ce47532802288f9"
+    },
+    {
+      "path": "web/src/OrganizationFields.tsx",
+      "sha256": "63d77be5089ed8ff0bc03c51625cbb568e2ebd8e22fd437afbb6c8961687c6f6"
+    },
+    {
+      "path": "web/src/RecordFilters.tsx",
+      "sha256": "6779015e44572a782ab786ad6f3658634a82cc634b27076100c598407bf6f616"
+    },
+    {
+      "path": "web/src/main.tsx",
+      "sha256": "fec8d052685483a051e1918ec95d0453d47a0d2fb1f34e28b47a68fa4d6f94a5"
+    },
+    {
+      "path": "web/src/style.css",
+      "sha256": "46ac2a60b24375ca147741a80d2c46a558cd19f203e5671ed2922814017b364e"
+    },
+    {
+      "path": "web/src/vite-env.d.ts",
+      "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+    },
+    {
+      "path": "web/tests/inbox.spec.ts",
+      "sha256": "29d2c7d169a679fa3213c25df413cb0392b244f82c351b816269b2761ea84069"
+    },
+    {
+      "path": "web/tests/organization.spec.ts",
+      "sha256": "c21256986b9789a420fe94546bb5675655dcf8c652f1e8890d438a84bb85ebb5"
+    },
+    {
+      "path": "web/tests/workspace.spec.ts",
+      "sha256": "bfeb6833b1e2e572c8edf4e3004c3339bef22fbe5b5a793d3b3cfc796e0ac909"
+    }
+  ],
+  "local_evidence": [
+    {
+      "path": ".context/slice3-final-gate.log",
+      "sha256": "f1fe1d4e4e6cc5d9faa6488f11daed62fae0f4e777edd3c17ade49c71a0bc68b"
+    },
+    {
+      "path": ".context/slice3-browser-final.log",
+      "sha256": "2fb78a1ede9867d693c733c376e820213890f11c7d3e0280974b844f1aabb4a5"
+    },
+    {
+      "path": ".context/slice3-review-regressions.log",
+      "sha256": "3f4e31fdc33a611f10702154409a2d4b97b100d98b24d017859dc9c88890266b"
+    },
+    {
+      "path": ".context/slice3-fresh-migration.log",
+      "sha256": "6b48fbbae073192fb23e9141d4ab66921d9dffdafb2cb2b8a7349a4c28f4a2da"
+    },
+    {
+      "path": ".context/slice3-upgrade.log",
+      "sha256": "4cdffd593ac038484f457d19995a35d09dcfb8ae3d1866084bb4b0e6af217fb7"
+    },
+    {
+      "path": ".context/slice3-log-smoke.log",
+      "sha256": "766d19457de10eff728a7f1e9bdb74dcffebacce9c044c066b7c2b62ea5b1e13"
+    },
+    {
+      "path": ".context/slice3-log-evidence.json",
+      "sha256": "2477172d333ca70f89b23df2a5cddccaea8f66259d2075cac98145d719dadef9"
+    },
+    {
+      "path": ".context/slice3-mutation-check.log",
+      "sha256": "4ceb4b8ae7f31e1a06adfdc3cd308998bfccc99fe23b6ed0c5e15e0b9c590140"
+    },
+    {
+      "path": ".context/slice3-mutation-evidence.json",
+      "sha256": "64ffd02e391521a95d244bd61c719d4ec15d3f2710a6dc241d42874e9e492076"
+    },
+    {
+      "path": ".context/slice3-preview.log",
+      "sha256": "891c43b8977cd970865c01ab760583963e35779b62cf3c30acfc63fc00a2e9ad"
+    },
+    {
+      "path": ".context/slice3-preview.mjs",
+      "sha256": "55d7b8668cafed736af8ad54907928cabc7c45b52938fb7c3958c45efeae5c90"
+    },
+    {
+      "path": ".context/slice3-mutation-check.py",
+      "sha256": "44f66be31075b9906ada47a7bf379e6cd6d3d33056365ab19daae5079ed8591f"
+    },
+    {
+      "path": ".context/slice3-fixture-cleanup.log",
+      "sha256": "88383f7df2faaf6dc58a77a9d5378b9ea701003de5c25a5c151e15b8f815a63d"
+    }
+  ],
+  "review": "No source blockers. Final evidence conditions closed by completed check/source hashes, positive-control log capture and explicit migration audit/purge assertions. AI static review is not independent human verification.",
+  "source_deltas_after_final_static_input": [
+    "Overdue excludes archived records, with real PostgreSQL regression assertion",
+    "Logging artifact adds positive control, runtime-role settings and stdout/stderr binding",
+    "Migration artifact explicitly checks both legacy defaults, audit and content purge"
+  ],
+  "restrictions": [
+    "Java CVE exception expires2026-12-31 or patched upstream sooner; no public/confidential deployment",
+    "SQL purge does not ensure WAL/backup/snapshot/media erasure",
+    "No MCP, external connectors, notifications, sharing or managed agents",
+    "No push, remote PR creation or merge performed"
+  ],
+  "local_pr_stack": [
+    {
+      "head": "keeptabs/slice-1",
+      "base": "main",
+      "commit": "115feae"
+    },
+    {
+      "head": "keeptabs/slice-2",
+      "base": "keeptabs/slice-1",
+      "commit": "4cf21a7"
+    }
+  ]
+}

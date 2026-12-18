@@ -1,0 +1,102 @@
+# Slice 3 Record Organization: static review
+
+**Verdict: PASS WITH CONDITIONS**
+
+I found no cross-tenant, authorization, CSRF, injection, stored-XSS or caller-controlled provenance defect. Two Medium defects (F1, F2) should be fixed before slice acceptance. This was source reading only: I ran nothing, and I don't assert that any test passes.
+
+## Conditions (blocking slice acceptance)
+
+### F1. Medium: credential rejection never works for tags
+**Location:** `src/keeptabs/records/organization.py`, `tag()`
+
+- **Cause:** The value is casefolded before `SECRET.search(value)`, but `SECRET` is case-sensitive and matches only uppercase (`AKIA[A-Z0-9]{16}`, `-----BEGIN … PRIVATE KEY-----`). A casefolded value can never match.
+- **Reachable:** An AWS access key ID is 20 characters and `-----BEGIN PRIVATE KEY-----` is 27, so both fit the 32-character limit.
+- **Impact:** `{"tags": ["AKIA" + 16 uppercase characters]}` is accepted and stored in an immutable version. It is then returned by the list, detail and `/tags` endpoints. Uppercasing recovers the original ID. This defeats a control that the shared module docstring and UI error text both advertise. Exposure stays within the owner's workspace, which limits severity.
+- **Correction:** Run `SECRET.search` on the stripped, NFC-normalized value before casefolding.
+- **Test:** Add API and service cases for both patterns in tags, asserting 422, no echo and no write.
+
+### F2. Medium: failed or in-flight filter changes leave misleading results
+**Location:** `web/src/Inbox.tsx`, the `[archived, filters]` effect, `applyView` and the "Load more" button
+
+- **Failed request:** `filters` changes immediately, but a failure leaves the old `items`, `counts` and `cursor` in place. Old totals then appear under "In this filtered view". A whitespace-only search or a tag filter containing a comma triggers this through a 422.
+- **Mixed pages:** "Load more" then combines the old cursor with the new filters. After a transient failure, it appends new-filter rows to old-filter rows.
+- **In-flight request:** "Load more" is disabled by `busy` but not `loading`, so the same mix can happen mid-load and may duplicate rows.
+- **Save race:** Saving is also allowed while `loading`. A slower filter response can overwrite the refreshed post-save list.
+- **Correction:**
+  - Clear items, cursor and counts when the criteria change, or commit criteria and results together on success.
+  - Disable "Load more" while loading.
+  - Use one request-generation guard for both the effect and `list()`.
+  - Trim `q`, and omit it when empty.
+- **Test:** Add browser cases for a rejected filter, a failed request and a delayed response.
+
+## Non-blocking findings
+
+### F3. Low: some invalid tags return 503 instead of 422
+**Location:** `organization.py` `tag()`; `0004_record_organization.sql` `check_record_tags()`
+
+Python rejects only code points below 32, while PostgreSQL rejects `[[:cntrl:]]`. That class includes DEL (U+007F) and, depending on locale, C1 controls. A tag such as `"a\x7fb"` passes the application, fails in the trigger, and surfaces as "Temporarily unavailable". The write rolls back and nothing leaks.
+
+**Correction:** Reject Unicode category `Cc` in Python, and align any locale-dependent extras. Test with DEL and U+0085.
+
+### F4. Low: list rows show stale classification after opening or reloading a record
+**Location:** `Inbox.tsx`, `reset()`
+
+The row merge copies title, version, archived and `updated_at`, but not type, status, priority, tags or deadline. If another tab changed the record, the row shows the new version number beside old classification.
+
+**Correction:** Merge the five organization fields too.
+
+### F5. Low: timestamp columns are declared without a timezone
+**Location:** `src/keeptabs/records/queries.py`, `created_at`, `updated_at`, `deleted_at`
+
+The database columns are `timestamptz`, but the query uses plain `DateTime`. With a dialect that renders bind casts, such as SQLAlchemy's psycopg dialect, the aware cursor value can be cast to `timestamp` through the session timezone. This is harmless in UTC. In a DST zone, the repeated hour could skip or duplicate page rows.
+
+**Correction:** Use `DateTime(timezone=True)` and set the connection timezone to UTC. The UTC setting also avoids driver range errors for deadlines near years 1 and 9999.
+
+### F6. Low: large workspaces hit a hard failure
+**Location:** `queries.py`, `r.c.id.in_(identifiers)`
+
+This expands to one bind per record. With server-side binding, PostgreSQL's 65,535-parameter limit would make list, counts and tags all fail. This is a hard limit, separate from the declared throughput tradeoff.
+
+**Correction:** Bind one `uuid[]` and use `= ANY(...)`, as the previous implementation did.
+
+### F7. Low: search is case-insensitive for ASCII only
+**Location:** `queries.py`, `lower(... COLLATE "C")`
+
+`É` does not match `é`, and composed and decomposed forms do not match each other. Tags do get Unicode casefolding and NFC, so the two behave differently.
+
+**Correction:** Document the limit, or adopt a deliberate Unicode policy.
+
+### F8. Informational
+- `/tags` silently stops at 100 values. This is acceptable for suggestions, but should be documented.
+- `datetime-local` accepts at most three fractional digits, so a microsecond deadline set through the API may appear blank in the editor. An unrelated save still preserves it.
+- List, counts and tags load through one `Promise.all`, so a failure in the optional overview or tags also blocks the core list.
+
+## Controls checked
+
+| Area | Static conclusion |
+|---|---|
+| Authorization | List, counts and tags authenticate before querying and reauthorize before release. Non-browser channels are denied in the shared transaction wrapper. |
+| Tenant isolation | Tenant and owner predicates apply before filtering, aggregation and limits, with forced RLS behind them. Foreign cursors return the generic 404. |
+| Locking | Heads are share-locked in UUID order, then current versions are read in a later statement within the locked IDs. I found no lost-row or stale-version path. |
+| Mutation | Partial edits merge against the expected version, and the conditional update prevents lost updates. Archive preserves classification. |
+| Transitions | The Python and SQL transition tables match. Closed records can only stay unchanged or reopen. |
+| Audit and purge | Audit stores field names, not values. Live-SQL purge removes versioned tags and deadlines. I make no claim about WAL, backups or media. |
+| Provenance | Channel, actor, time and trust are derived by the server. Caller-supplied source or identity fields are rejected. |
+| CSRF | Mutations still require Origin, JSON content type and CSRF token. The new endpoints are reads. |
+| Deadlines | An explicit offset is required and values normalize to UTC. The UI labels its inputs as UTC. |
+| Query safety and rendering | Filters are parameterized, `%` and `_` are literal, and React renders tags and text inertly. |
+
+## Test and evidence gaps
+
+Beyond the tests named above, these are missing from the supplied source:
+
+1. **Authority:** counts and tags under revoked, expired, disabled-user and disabled-workspace states. Final-reauthorization denial and unsupported-channel denial are also untested for list, counts and tags.
+2. **Concurrency:** counts and tags against simultaneous edit, archive and purge. Existing lock-observation tests cover only read, history and list.
+3. **Filtered pagination:** multiple matching pages with interleaved non-matches, and tied `created_at` values. The current filtered test has only one match.
+4. **Migration:** upgrading populated 0003 data, verifying defaults and unchanged text, version IDs and timestamps.
+5. **Archive:** explicit preservation of non-default classification, and historical source metadata across versions.
+6. **Execution evidence:** no test, type-check, build or migration output was supplied. Acceptance should attach results for the exact reviewed revision.
+
+## Disposition
+
+Fix F1 and F2 with regression tests, then attach passing execution evidence for the corrected revision. F3 to F7 can be tracked as follow-ups, though F3 and F4 are small enough to include now. This verdict covers isolated local/synthetic use only. It does not authorize public or confidential deployment, or extend the Java CVE exception beyond 2026-12-31.

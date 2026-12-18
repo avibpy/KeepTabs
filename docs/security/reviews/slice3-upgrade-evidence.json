@@ -1,0 +1,7 @@
+{
+  "migration": "populated0003-to0004",
+  "original_text_ids_times_unchanged": true,
+  "legacy_defaults_verified": true,
+  "new_version_audit_source_and_purge_verified": true,
+  "temporary_database_removed": true
+}

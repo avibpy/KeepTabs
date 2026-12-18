@@ -1,10 +1,17 @@
 # Phase 1 execution plan
 
-Status: **Owner accepted; Slices 1 and 2 implemented locally with synthetic data. Later slices remain unimplemented.** Updated: 2026-12-17.
+Status: **Owner accepted; Slices 1–3 implemented locally with synthetic data. MCP remains unimplemented.** Updated: 2026-12-17.
 
 The owner separately authorized Durable Inbox, including edit/archive, immutable history,
 permanent deletion and concurrency controls from later milestones. See the concise
 [Slice 2 verification](security/slice2-verification.md); this does not activate other later-slice features.
+
+Slice 3 is now owner-authorized for record types, explicit status transitions,
+priority, tags, timezone-explicit deadlines, filters, deterministic text search,
+private dashboard counts and server-established source metadata. This includes
+organization capabilities originally listed in milestones 4–5 below; later MCP
+implementation is still deferred to a separately scoped task. Slices 1 and 2 are
+accepted only for isolated local development with synthetic data.
 
 The owner closed Phase 0, accepted PR #1 enforcement evidence and authorized
 Phase 1, including the documented solo-maintainer push-protection bypass limitation

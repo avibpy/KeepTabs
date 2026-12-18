@@ -1,0 +1,60 @@
+# Slice 3 follow-up review: PASS WITH CONDITIONS
+
+I found no remaining source-level blocker. F1 and F2 are closed in the source. The conditions are about evidence and one logging check, not a redesign. This was a static review: I ran nothing, and I treat your execution statements as claims until the results are attached.
+
+## Closure of earlier findings
+
+| ID | Status | Basis |
+|---|---|---|
+| F1 | Closed | `organization.tag()` strips and NFC-normalizes, checks `SECRET`, and only then casefolds. The route rejects the raw value, and the service revalidates constructed models. Regressions cover both paths. |
+| F2 | Closed | Filter loads, pagination and mutation refreshes all use `list()` and one generation counter. Non-append loads clear rows, cursor, counts and tags first, and any current failure clears them too. Mutations and pagination are blocked while loading. Every Apply passes a new object, so retrying the same filters after a failure works. |
+| F3 | Closed | Unicode `Cc` is rejected in tags and queries. |
+| F4 | Closed | `reset()` merges all five classification fields into the row. |
+| F5 | Closed | Timestamp columns are timezone-aware and the runtime session is UTC. The tied-time test also uses a non-UTC session. |
+| F6 | Closed | `visible_ids` is a single UUID-array bind. The test repeats one ID 66,000 times, so it proves bind capacity, not throughput. That fits the declared tradeoff. |
+| F7 | Accepted limit | Search is case-insensitive for ASCII only. |
+| F8 | Closed | The exact value stays in the draft and payload unless the field is edited, and the precision notice is shown. |
+
+## Controls reviewed with no concrete defect found
+
+- **Authorization:** Listing, counts and tags authenticate before locking, filtering, aggregating or limiting, then reauthorize before release. Nonbrowser channels are denied first.
+- **Isolation:** Explicit tenant and owner predicates back up forced RLS. A foreign cursor gives the same generic 404 as a missing record.
+- **Concurrency:** Heads are locked in UUID order, and versions are then read in a later READ COMMITTED statement. Mutations lock one head each, so I see no lock-order deadlock between these paths.
+- **Integrity:** Transitions are enforced in both the service and the database. Partial edits preserve unset fields, and audit rows hold field names, not values.
+- **Provenance:** Caller-supplied source, actor and tenant fields are rejected. Source is built from server-side columns.
+- **CSRF and rendering:** Mutations still require Origin and a CSRF token. The new endpoints are GET-only. Titles, tags and datalist values render as escaped React text.
+- **Migration:** Existing rows get constant defaults, with no statement that rewrites content, IDs or times.
+
+## Remaining findings
+
+**N1. Private search text may reach access logs (Medium if logging is enabled; confirm before acceptance)**
+- **Location:** `GET /api/records` and `/api/records/counts`, via `RecordFilters.queryString`.
+- **Issue:** Slice 3 puts `q` and `tag` in URLs. Default Uvicorn or proxy access logs usually include the query string, which would persist private text outside the database, RLS and purge. The server launch and proxy configuration is not in the snapshot, so this is unverified, not a demonstrated leak.
+- **Correction:** Show that access logging is disabled or omits query strings at every hop. Ideally, add a check that a sentinel query never appears in the logs.
+
+**N2. Migration evidence is missing from the snapshot (Evidence gap; condition)**
+- **Location:** The populated 0003→0004 upgrade smoke.
+- **Issue:** You describe this check, but no test or script for it is in the supplied source. The migration SQL looks correct on reading.
+- **Correction:** Attach the script and its output. It should compare content, version IDs and timestamps before and after, and check the new defaults.
+
+**N3. Conflict recovery button can disappear (Low, non-blocking)**
+- **Location:** `Inbox.tsx`, the `onApply` handler and the error notice.
+- **Issue:** Applying filters after a 409 clears `error` but not `conflict`. "Reload latest version" renders only inside the error notice, so it vanishes. The draft survives, and another save brings the button back. Conversely, a later view error can show the button beside an unrelated message.
+- **Correction:** Render the conflict notice from `conflict`, and keep view errors in separate state.
+
+**N4. Some valid tags cannot be typed into the filter (Low, non-blocking)**
+- **Location:** `RecordFilters.tsx`, `filter-tag maxLength={32}`, and the 350-unit limit on `record-tags`.
+- **Issue:** HTML counts UTF-16 units, while the server counts code points. A valid 24-emoji tag is 48 units, so it cannot be typed in full. Several such tags can also exceed the editor limit.
+- **Correction:** Raise the client limits and let the server enforce the rule.
+
+## Conditions for acceptance
+
+1. Attach the final backend and browser results for this exact revision, with totals and any failures or skips. Include the static checks and build.
+2. Attach the N2 migration artifact and output.
+3. Resolve N1 with configuration evidence or a log check.
+
+A failure in any of these reopens the verdict. N3 and N4 can be deferred.
+
+## Scope
+
+This verdict covers isolated local/synthetic use only. It does not authorize public or confidential deployment, or any nonbrowser access. Live-SQL purge makes no claim about WAL, backups or physical media. The Java CVE exception expires on 2026-12-31, two weeks from today, and this review does not extend it.

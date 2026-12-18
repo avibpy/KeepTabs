@@ -11,6 +11,7 @@ from keeptabs.app import digest
 from keeptabs.config import Settings
 from keeptabs.db.store import Principal
 from keeptabs.records.authorization import Action, BrowserSession
+from keeptabs.records.organization import Counts, Organization
 from keeptabs.records.service import RecordMissing, RecordService, VersionConflict
 from tests.security.conftest import Account, session_for
 
@@ -142,7 +143,7 @@ class PauseDelivery:
         return self.session.require(connection, action, request_id, touch=touch)
 
 
-@pytest.mark.parametrize("operation", ["read", "history", "list"])
+@pytest.mark.parametrize("operation", ["read", "history", "list", "counts", "tags"])
 def test_payload_read_serializes_with_permanent_purge(
     runtime: Engine,
     operator: Engine,
@@ -155,7 +156,13 @@ def test_payload_read_serializes_with_permanent_purge(
     token, _ = session_for(runtime, settings, alice.subject)
     two = BrowserSession(digest(token))
     service = RecordService(runtime)
-    record = service.create(one, "Private payload", "Synthetic description", uuid4())
+    record = service.create(
+        one,
+        "Private payload",
+        "Synthetic description",
+        uuid4(),
+        organization_fields=Organization(tags=["synthetic"]),
+    )
     with operator.connect().execution_options(isolation_level="AUTOCOMMIT") as barrier:
         barrier.execute(text("SELECT pg_advisory_lock(551211)"))
         try:
@@ -167,7 +174,11 @@ def test_payload_read_serializes_with_permanent_purge(
                         return service.read(access, record.id, uuid4())
                     if operation == "history":
                         return service.history(access, record.id, uuid4())
-                    return service.listing(access, uuid4())
+                    if operation == "list":
+                        return service.listing(access, uuid4())
+                    if operation == "counts":
+                        return service.counts(access, uuid4())
+                    return service.tags(access, uuid4())
 
                 reading = workers.submit(read_operation)
                 waiting(barrier, "advisory")
@@ -179,8 +190,13 @@ def test_payload_read_serializes_with_permanent_purge(
                     assert result == record
                 elif operation == "history":
                     assert str(record.version_id) in str(result)
-                else:
+                elif operation == "list":
                     assert str(record.id) in str(result)
+                elif operation == "counts":
+                    assert isinstance(result, Counts)
+                    assert result.outstanding == 1
+                else:
+                    assert result == ["synthetic"]
                 assert purging.result(timeout=5) is None
         finally:
             barrier.execute(text("SELECT pg_advisory_unlock(551211)"))
