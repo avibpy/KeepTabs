@@ -1,0 +1,31 @@
+"""Rebuild only the dedicated synthetic integration database, preserving main."""
+import json,subprocess
+from pathlib import Path
+from sqlalchemy import create_engine,text
+from sqlalchemy.engine import make_url
+op=json.loads(Path('.context/local/operator.json').read_text());url=make_url(op['test_migration_url'])
+assert url.database=='keeptabs_test' and url.host=='127.0.0.1'
+e=create_engine(url,hide_parameters=True)
+with e.connect() as c:
+ assert c.execute(text('SELECT current_database()')).scalar_one()=='keeptabs_test'
+ assert c.execute(text("SELECT count(*) FROM auth.users WHERE issuer<>:i OR (subject NOT LIKE 'synthetic-%' AND subject NOT IN ('11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222'))"),{'i':op['issuer']}).scalar_one()==0
+before=c if False else None
+e.dispose()
+base=['docker','compose','--env-file','.context/local/compose.env','-f','local/compose.yaml','exec','-T','postgres']
+subprocess.run(base+['psql','-U','postgres','-v','ON_ERROR_STOP=1','-q'],input='DROP DATABASE keeptabs_test;\nCREATE DATABASE keeptabs_test OWNER keeptabs_migrator;\nREVOKE ALL ON DATABASE keeptabs_test FROM PUBLIC;\nGRANT CONNECT ON DATABASE keeptabs_test TO keeptabs_runtime;\n',text=True,check=True)
+subprocess.run(['uv','run','--no-sync','python','local/database.py'],check=True)
+schemas=[]
+for db in ('keeptabs','keeptabs_test'):
+ result=subprocess.check_output(base+['pg_dump','-U','postgres','--schema-only','--no-owner','--no-privileges',db],text=True)
+ normalized='\n'.join(line for line in result.splitlines() if not line.startswith(('\\restrict ','\\unrestrict ')))+'\n'
+ Path('.context/slice4-'+db+'-schema.sql').write_text(normalized)
+ schemas.append(normalized)
+assert schemas[0]==schemas[1], 'Main schema differs from fresh migration: inspect saved schema-only dumps'
+acl_sql="SELECT 'function',n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||')',coalesce(p.proacl::text,'') FROM pg_proc p JOIN pg_namespace n ON p.pronamespace=n.oid WHERE n.nspname IN ('auth','public') UNION ALL SELECT 'relation',n.nspname||'.'||c.relname,coalesce(c.relacl::text,'') FROM pg_class c JOIN pg_namespace n ON c.relnamespace=n.oid WHERE n.nspname IN ('auth','public') ORDER BY 1,2"
+acls=[]
+for key in ('migration_url','test_migration_url'):
+ e=create_engine(op[key],hide_parameters=True)
+ with e.connect() as c:acls.append([tuple(r) for r in c.execute(text(acl_sql))])
+ e.dispose()
+assert acls[0]==acls[1], 'Main ACL differs from fresh migration'
+print('Fresh keeptabs_test rebuilt and migrated 0001-0009. Main data preserved. Schema and function/relation ACLs exactly match fresh migrations.')

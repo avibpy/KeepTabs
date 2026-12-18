@@ -1,0 +1,57 @@
+{
+  "platform": "macOS arm64",
+  "claude": {
+    "version": "2.1.351",
+    "sha256": "0f19a841eeb28706d4264421655fdf2a456d256ec2f3a154ee7f0bce0171634c",
+    "license": "Anthropic proprietary terms; existing user installation, not redistributed",
+    "protocol": "2026-07-28"
+  },
+  "codex": {
+    "version": "0.164.0",
+    "sha256": "d8990e3ee7acfbc26f91265b12a1a83f0fee40d0e0f8f1f40a37d4ec21f499cf",
+    "license": "Upstream Apache-2.0; existing Conductor-bundled installation, not redistributed",
+    "protocol": "2025-06-18"
+  },
+  "reference": {
+    "resource": "https://localhost:55120/mcp",
+    "issuer": "https://127.0.0.1:55121/realms/keeptabs",
+    "pkce": "S256",
+    "state": "observed, value not persisted",
+    "registration": "fixed exact callback, anonymous DCR rejected"
+  },
+  "handoff": {
+    "proposal_id": "c3465f1e-5e61-4b08-a9d8-4a9388813771",
+    "record_id": "90b92ac4-eb3c-45d6-9aba-21349f0dcfb8",
+    "version": 1,
+    "synthetic_value": "lantern-6741",
+    "sequence": [
+      "native Claude private proposal",
+      "browser acceptance",
+      "browser exact-version grant for Codex connection",
+      "separate native Codex search and get_record"
+    ]
+  },
+  "denials": [
+    "Native Codex search empty before exact grant",
+    "Native Codex initialize401 after browser connection revoke",
+    "Native Codex Bob valid AS login followed by initialize401; tenant MCP policy disabled"
+  ],
+  "scope": "Local synthetic data only. Native OAuth uses clients own storage; no provider credential read or copied; no KeepTabs client launcher.",
+  "native_mcp_logout": [
+    {
+      "client": "claude",
+      "returncode": 0,
+      "status": "Signed out of \"keeptabs-slice4\". Run `claude mcp login keeptabs-slice4` to authenticate again."
+    },
+    {
+      "client": "codex",
+      "returncode": 0,
+      "status": "Removed OAuth credentials for 'keeptabs-slice4'."
+    },
+    {
+      "client": "codex-denied",
+      "returncode": 0,
+      "status": "Removed OAuth credentials for 'keeptabs-slice4-denied'."
+    }
+  ]
+}

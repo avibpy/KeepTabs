@@ -1,0 +1,126 @@
+# Slice 4 independent static review
+
+## Verdict: PASS WITH CONDITIONS
+
+I found no path by which MCP can mutate a canonical record, cross a tenant, owner or connection boundary, or substitute a cookie for a bearer token. One UI defect (F1) should block Slice 4 acceptance; its fix is one line plus a regression test. F2 and F3 should be fixed soon but do not block local, synthetic-only use.
+
+I executed nothing. Findings that depend on library internals I was not given (React, Starlette, MCP SDK) are marked.
+
+## Findings
+
+### F1. Duplicate React keys can leave private agent-panel content on screen after sign-out
+**Severity: Medium. Slice 4-blocking: Yes.**
+**Location:** `web/src/main.tsx`, `App`
+
+`AgentPanel` and `Inbox` are siblings with the same key, `session.identity.user_id`.
+
+**Failure path**
+1. The preceding `{error && …}` child is normally `false`, which puts React's array reconciler on its keyed-map path on each `App` re-render.
+2. In that map, the old `Inbox` fiber overwrites the old `AgentPanel` fiber. React then creates a new `AgentPanel`, and the old one is neither reused nor deleted.
+3. `logout()` calls `setBusy(true)` before it sets the signed-out state, so signing out triggers this.
+4. The orphaned panel's DOM sits directly under `.shell`, so removing the signed-in fragment does not remove it. If the panel was open, record titles and proposal text stay visible after sign-out.
+5. An in-place account change through `refreshSession()` has the same effect.
+6. `onAccepted()` also re-renders `App`, so accepting a proposal can leave a stale, unresponsive panel beside a new one.
+
+**Existing mitigation:** The server still enforces session, CSRF and ownership, so the stale panel gives no API authority. A full page load clears it.
+
+**Correction:** Use distinct keys, such as `agent-${user_id}` and `inbox-${user_id}`. Add a browser test that opens the panel, accepts a proposal, checks that exactly one panel exists, signs out, and checks that no private text remains.
+
+**Confidence:** High, based on React's documented duplicate-key hazard and known reconciler behaviour. Confirm it in the browser.
+
+### F2. Revocation can fail because MCP transactions hold authority locks across a network call
+**Severity: Medium (availability of revocation). Slice 4-blocking: No. Fix before any wider use.**
+**Locations:** `RecordService.transaction`, `MCPAuthority.require`, `auth.resolve_mcp`, `auth.mcp_revoke`, `auth.mcp_ungrant`, `manage.py`
+
+**Failure path**
+1. The first `require` takes `FOR SHARE` locks on the user, workspace, policy, connection, client and grants.
+2. The final `require` introspects again while those locks are held. That call may take up to 5 seconds, but `lock_timeout` is 3 seconds.
+3. With a slow authorization server, browser connection or grant revocation can therefore return 503 and leave authority unchanged. Operator `disable-mcp` and `disable` can fail the same way.
+4. Overlapping requests make this worse, because new share lockers can join ahead of a waiting writer.
+5. Both introspections also occupy one of only 10 pooled database connections, which are shared with browser traffic.
+6. `auth.mcp_cursor` deletes expired rows globally and holds those row locks across the final introspection, which couples unrelated tenants.
+
+**Existing mitigation:** The 60 requests/minute connection limit, the 5-second deadline, and fail-closed reads. A failed revocation is reported as an error, not as success.
+
+**Correction**
+- Run the first introspection before opening the transaction. Keep the final in-transaction check.
+- Give revocation and disable operations a local `lock_timeout` longer than the introspection deadline, with a bounded retry.
+- Move cursor cleanup into its own short transaction.
+- Test revocation against a stalled authorization server.
+
+### F3. Lock-order inversions cause avoidable deadlocks
+**Severity: Low–Medium (availability). Slice 4-blocking: No.**
+**Locations:** `auth.mcp_consent`, `auth.mcp_grant`, `auth.bound_mcp_grants`, `auth.guard_proposal`
+
+**Consent**
+1. Consent transaction A holds the workspace `FOR SHARE` and the session `FOR UPDATE`.
+2. Another request B from the same session holds the workspace `FOR SHARE` and waits for the session.
+3. A then requests the workspace `FOR UPDATE` and waits for B, completing the cycle. Two sessions consenting at once can also deadlock on the upgrade.
+
+**Re-grant after an edit**
+1. `mcp_grant` deletes the stale grant row.
+2. A concurrent MCP request takes the connection `FOR SHARE`, then waits on that grant row in `resolve_mcp`.
+3. The grant's insert trigger requests the connection `FOR UPDATE` and waits for the MCP request.
+
+**Proposal intake** also upgrades the connection lock from share to update. Its advisory lock serializes proposals against each other, but not against grants.
+
+**Existing mitigation:** PostgreSQL aborts one transaction and rolls it back atomically. I found no partial write or disclosure.
+
+**Correction**
+- Serialize consent with a per-owner advisory transaction lock instead of upgrading the workspace lock.
+- Lock the connection at its strongest required mode before touching grants in `mcp_grant`.
+- For proposals, take the strong connection lock up front.
+- Add two-connection concurrency tests for each case.
+
+### F4. A crafted Host header may skip `MCPBoundary`
+**Severity: Low–Medium; depends on the Starlette version. Slice 4-blocking: No.**
+**Location:** `src/keeptabs/mcp/server.py`, `MCPBoundary.__call__`
+
+**Exploit path**
+1. The boundary decides whether to apply using `request.url.path`, which Starlette may build from the Host header. Routing uses `scope["path"]`.
+2. A raw client sends `POST /mcp` with `Host: localhost:8443/x?`.
+3. `TrustedHostMiddleware` splits on `:` and can accept `localhost`. The reconstructed URL path becomes `/x`, so the boundary passes the request through.
+4. An unauthenticated caller can then skip the per-source limit and drive introspection calls, because bearer verification is expected to run before the SDK's own Host check.
+
+**Existing mitigation:** Bearer authentication still applies, the SDK's exact Host allowlist should reject the request afterwards, and the listener is loopback-only. I found no data access through this path.
+
+**Correction:** Use `scope["path"]` here and in the `boundary` middleware in `app.py`. Add a raw malformed-Host test asserting that introspection is never called.
+
+### F5. Update proposals can erase a description without a clear warning
+**Severity: Low. Slice 4-blocking: No.**
+**Locations:** `ProposeUpdate` in `mcp/models.py`, `AgentPanel.tsx`
+
+**Exploit path:** `propose_update` inherits `description=""`. An agent that omits the field submits a full replacement with empty text. The review UI shows the target ID and version, but not the current title, the current text or a clearing warning. Acceptance then blanks the description.
+
+**Existing mitigation:** Explicit browser acceptance, version CAS and retained history.
+
+**Correction:** Require `description` on updates, and show current and proposed content side by side before acceptance.
+
+### F6. Smaller items
+**Severity: Low. Slice 4-blocking: No.**
+
+| Location | Issue and path | Mitigation | Correction |
+|---|---|---|---|
+| `BearerVerifier.verify_token` | The 429 is raised inside authentication middleware, probably outside the sub-app's exception handler. A rate-limited client may get a 500. SDK-dependent. | Denies access | Return the 429 from an ASGI layer; test request 61 |
+| `Gateway.execute` | A proposal commits before the final delivery transaction. If that fails, the client sees an error and may submit a duplicate. Success is also audited as `mcp.read_delivered` with no objects. | Proposal stays private; its own audit is atomic | Build the receipt in the intake transaction, or document the ambiguity; use a distinct audit operation |
+| `auth.mcp_grants` | Grants on purged records count toward the 100 limit but are hidden from the browser list, so they can exhaust a connection's capacity. | Purged records are unreadable | Delete grants during record purge |
+| `auth.resolve_mcp` | After re-consent, an old refresh token can mint an access token with a newer `iat` and use the new connection. The UI implies a fresh login is required. | New connection starts with no grants; scopes still intersect | Correct the wording and advise IdP revocation, or bind consent to a new authorization |
+| Migrations 0005–0009 | Definer functions omit the trailing `pg_temp` adopted in 0002. | References are qualified; runtime has no TEMP privilege in the supplied bootstrap | Restore `pg_catalog, pg_temp` |
+
+## Controls reviewed with no bypass found
+
+- **OAuth:** Fixed client allowlist, exact issuer, both required audiences, bounded lifetime, and live introspection without redirects or proxies. The reference realm configures S256 and exact callbacks.
+- **Credential separation:** `/mcp` never accepts the session cookie. Browser mutations require the session, exact Origin and CSRF token.
+- **Canonical records:** The service action allowlist and restrictive RLS both block MCP writes. Acceptance is browser-only, locks the target and proposal, and enforces the expected version.
+- **Disclosure:** Grants bind the connection and exact current version, and edits make them stale. Final delivery rechecks every observed version under lock.
+- **Pool context:** Authority settings are transaction-local, and MCP resolution sets its channel before accessing records.
+- **Defaults:** Tenant policy and proposals are off by default, and consent is read-only by default.
+- **Audit:** Proposal, acceptance and purge metadata commit with their mutations. I found no raw content or tokens in the audit rows.
+- **Scope:** Exactly six tools. I found no provider invocation, agent control or caller-selected URL fetch.
+
+## Conditions
+
+1. **Before Slice 4 acceptance:** fix F1 and verify it with the browser regression test.
+2. **Before any use beyond local synthetic data:** fix F2–F4 with the concurrency, stalled-server and malformed-Host tests described.
+3. **Track:** F5 and F6.
+4. **Unchanged:** the Java CVE exception remains local and synthetic-only until 2026-12-31. This review does not authorize confidential data, public deployment or merge.

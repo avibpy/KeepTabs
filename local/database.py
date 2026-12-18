@@ -17,6 +17,15 @@ def main() -> None:
         command.upgrade(Config("alembic.ini"), "head")
         engine = create_engine(url, hide_parameters=True)
         with engine.begin() as connection:
+            settings = json.loads(Path(".context/local/settings.json").read_text())
+            for client in settings.get("mcp", {}).get("public_client_ids", []):
+                connection.execute(
+                    text(
+                        "INSERT INTO auth.mcp_clients(client_id) VALUES(:client) ON CONFLICT "
+                        "DO NOTHING"
+                    ),
+                    {"client": client},
+                )
             for subject in (
                 "11111111-1111-4111-8111-111111111111",
                 "22222222-2222-4222-8222-222222222222",

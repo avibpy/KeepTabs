@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import { Inbox, type Identity } from './Inbox';
+import { AgentPanel } from './AgentPanel';
 
 type Session = { state: 'loading' } | { state: 'signed-out' } |
   { state: 'signed-in'; identity: Identity } | { state: 'unavailable' };
@@ -17,6 +18,7 @@ async function me(): Promise<Session> {
 function App() {
   const [session, setSession] = useState<Session>({ state: 'loading' });
   const [busy, setBusy] = useState(false);
+  const [recordRevision, setRecordRevision] = useState(0);
   const [error, setError] = useState(new URLSearchParams(location.search).has('error')
     ? 'We couldn’t complete sign-in. Check that your account has workspace access, then try again.' : '');
 
@@ -70,7 +72,8 @@ function App() {
     {session.state === 'signed-in' ? <>
       <div className="session-bar"><button className="text-button" disabled={busy} onClick={logout}>Sign out of workspace ↗</button></div>
       {error && <p className="error" role="alert">{error}</p>}
-      <Inbox key={session.identity.user_id} identity={session.identity} refreshSession={refreshSession} />
+      <AgentPanel key={`agents:${session.identity.user_id}`} identity={session.identity} onAccepted={() => setRecordRevision(value => value + 1)} />
+      <Inbox key={`inbox:${session.identity.user_id}`} identity={session.identity} refreshSession={refreshSession} revisionSignal={recordRevision} />
     </> : <main>
       <div className="eyebrow">A CLEARER PLACE TO BEGIN</div>
       <h1><>A little space.<br />A clearer mind.</></h1>

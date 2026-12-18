@@ -1,0 +1,862 @@
+{
+  "observed_at": "2026-12-18T08:57:31.994061+00:00",
+  "scope": "Published source before the documentation-only follow-up containing this evidence. Final PR checks must be read at their current heads; this is not self-attesting CI for its own commit. No merge/public deployment/real-data authorization.",
+  "original_reviewed_top": "674c2b67ee3f9f082c612b0c10a2f6216abae98f0657577d6bc8e88c2f576598",
+  "original_bundle_sha256": "6aff237bade52adb3597468d6aa5aa12906761a87778f126d74018bca7c8cd97",
+  "tls_fixture_fix": "eb32233866c7677e8843b64c4e67a181e7769f23944a4451a96f349908b108d5",
+  "tls_handshake_checks": {
+    "TLSv1_2": "TLSv1.2",
+    "TLSv1_3": "TLSv1.3",
+    "TLSv1_1": "denied"
+  },
+  "focused_tls_regressions_passed": 30,
+  "pull_requests": [
+    {
+      "number": 8,
+      "url": "https://github.com/avibpy/KeepTabs/pull/8",
+      "head": "keeptabs/slice-1",
+      "base": "main",
+      "source_head_sha": "eb32233866c7677e8843b64c4e67a181e7769f23944a4451a96f349908b108d5",
+      "merge_result_sha": "2a7e1f28dffd1cc57a34503dac79213c641d91cc77842115c12fda8651223995",
+      "all_13_expected_checks_passed": true,
+      "checks": [
+        {
+          "name": "Lint and format",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659693/job/155014874293"
+        },
+        {
+          "name": "Analyze (python)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659923/job/155014875439"
+        },
+        {
+          "name": "Secret detection (gitleaks)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659796/job/155014874396"
+        },
+        {
+          "name": "Analyze (actions)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659923/job/155014874985"
+        },
+        {
+          "name": "Type check",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659693/job/155014873950"
+        },
+        {
+          "name": "CodeQL required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659923/job/155015566722"
+        },
+        {
+          "name": "Dependency vulnerability audit (pip-audit)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659796/job/155014874017"
+        },
+        {
+          "name": "Tests",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659693/job/155014874178"
+        },
+        {
+          "name": "Workflow audit (zizmor)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659796/job/155014874408"
+        },
+        {
+          "name": "CI required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659693/job/155016441588"
+        },
+        {
+          "name": "Dependency review",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659796/job/155014874313"
+        },
+        {
+          "name": "Security required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259659796/job/155015260747"
+        },
+        {
+          "name": "CodeQL",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/runs/155015398700"
+        }
+      ],
+      "codeql_analyses": [
+        {
+          "id": 2433969707,
+          "commit_sha": "2a7e1f28dffd1cc57a34503dac79213c641d91cc77842115c12fda8651223995",
+          "ref": "refs/pull/8/merge",
+          "category": "/language:actions",
+          "results_count": 0,
+          "error": "",
+          "created_at": "2026-12-18T08:46:25Z"
+        },
+        {
+          "id": 2433970677,
+          "commit_sha": "2a7e1f28dffd1cc57a34503dac79213c641d91cc77842115c12fda8651223995",
+          "ref": "refs/pull/8/merge",
+          "category": "/language:python",
+          "results_count": 0,
+          "error": "",
+          "created_at": "2026-12-18T08:46:35Z"
+        }
+      ],
+      "open_code_scanning_alert_count": 0
+    },
+    {
+      "number": 9,
+      "url": "https://github.com/avibpy/KeepTabs/pull/9",
+      "head": "keeptabs/slice-2",
+      "base": "keeptabs/slice-1",
+      "source_head_sha": "6c4f7ec437e185f0db9e0613797287b71022db51cfffbbf1b4c5d854579ce6a2",
+      "merge_result_sha": "9d882aed8c621ef96849e8ac0894bf54b6944f18d1869db0ecb74c0710a7ef0a",
+      "all_13_expected_checks_passed": true,
+      "checks": [
+        {
+          "name": "Lint and format",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660041/job/155014875501"
+        },
+        {
+          "name": "Analyze (python)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660061/job/155014876063"
+        },
+        {
+          "name": "Secret detection (gitleaks)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660046/job/155014875740"
+        },
+        {
+          "name": "Lint and format",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662294/job/155015096338"
+        },
+        {
+          "name": "Analyze (python)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662282/job/155015241698"
+        },
+        {
+          "name": "Secret detection (gitleaks)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662225/job/155015069849"
+        },
+        {
+          "name": "Analyze (actions)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660061/job/155014875496"
+        },
+        {
+          "name": "Analyze (actions)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662282/job/155015241207"
+        },
+        {
+          "name": "CodeQL required",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660061/job/155014883371"
+        },
+        {
+          "name": "Type check",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660041/job/155014874991"
+        },
+        {
+          "name": "Dependency vulnerability audit (pip-audit)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660046/job/155014875393"
+        },
+        {
+          "name": "Type check",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662294/job/155015095947"
+        },
+        {
+          "name": "CodeQL required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662282/job/155016170533"
+        },
+        {
+          "name": "Dependency vulnerability audit (pip-audit)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662225/job/155015069743"
+        },
+        {
+          "name": "Tests",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660041/job/155014875537"
+        },
+        {
+          "name": "Workflow audit (zizmor)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660046/job/155014875790"
+        },
+        {
+          "name": "Tests",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662294/job/155015096502"
+        },
+        {
+          "name": "Workflow audit (zizmor)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662225/job/155015070026"
+        },
+        {
+          "name": "CI required",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660041/job/155014884004"
+        },
+        {
+          "name": "Dependency review",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660046/job/155014875787"
+        },
+        {
+          "name": "CI required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662294/job/155017306370"
+        },
+        {
+          "name": "Dependency review",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662225/job/155015070309"
+        },
+        {
+          "name": "Security required",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259660046/job/155014884877"
+        },
+        {
+          "name": "Security required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259662225/job/155015705066"
+        },
+        {
+          "name": "CodeQL",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/runs/155015784874"
+        }
+      ],
+      "codeql_analyses": [
+        {
+          "id": 2433974436,
+          "commit_sha": "9d882aed8c621ef96849e8ac0894bf54b6944f18d1869db0ecb74c0710a7ef0a",
+          "ref": "refs/pull/9/merge",
+          "category": "/language:actions",
+          "results_count": 0,
+          "error": "",
+          "created_at": "2026-12-18T08:47:11Z"
+        },
+        {
+          "id": 2433977796,
+          "commit_sha": "9d882aed8c621ef96849e8ac0894bf54b6944f18d1869db0ecb74c0710a7ef0a",
+          "ref": "refs/pull/9/merge",
+          "category": "/language:python",
+          "results_count": 0,
+          "error": "",
+          "created_at": "2026-12-18T08:47:47Z"
+        }
+      ],
+      "open_code_scanning_alert_count": 0
+    },
+    {
+      "number": 10,
+      "url": "https://github.com/avibpy/KeepTabs/pull/10",
+      "head": "keeptabs/slice-3",
+      "base": "keeptabs/slice-2",
+      "source_head_sha": "fce62eac7f5d9106eeaca61fab5ca1ae6f4f5de9a27d1f7253e1dd9c72a494d5",
+      "merge_result_sha": "f29a8c9c97eaab5ff892bdcd3b21a04a78f370f50c56391121f642b191b97301",
+      "all_13_expected_checks_passed": true,
+      "checks": [
+        {
+          "name": "Analyze (python)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657599/job/155014867624"
+        },
+        {
+          "name": "Secret detection (gitleaks)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657504/job/155014867676"
+        },
+        {
+          "name": "Lint and format",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657717/job/155015247609"
+        },
+        {
+          "name": "Analyze (python)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657552/job/155015262382"
+        },
+        {
+          "name": "Secret detection (gitleaks)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657687/job/155015167288"
+        },
+        {
+          "name": "Analyze (actions)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657599/job/155014868046"
+        },
+        {
+          "name": "Analyze (actions)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657552/job/155015262990"
+        },
+        {
+          "name": "CodeQL required",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657599/job/155014875366"
+        },
+        {
+          "name": "Dependency vulnerability audit (pip-audit)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657504/job/155014867573"
+        },
+        {
+          "name": "Type check",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657717/job/155015247551"
+        },
+        {
+          "name": "CodeQL required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657552/job/155016210739"
+        },
+        {
+          "name": "Dependency vulnerability audit (pip-audit)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657687/job/155015167051"
+        },
+        {
+          "name": "Workflow audit (zizmor)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657504/job/155014867513"
+        },
+        {
+          "name": "Tests",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657717/job/155015247012"
+        },
+        {
+          "name": "Workflow audit (zizmor)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657687/job/155015166740"
+        },
+        {
+          "name": "Dependency review",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657504/job/155014867137"
+        },
+        {
+          "name": "CI required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657717/job/155017097379"
+        },
+        {
+          "name": "Dependency review",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657687/job/155015167054"
+        },
+        {
+          "name": "Security required",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657504/job/155014875529"
+        },
+        {
+          "name": "Security required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259657687/job/155016396068"
+        },
+        {
+          "name": "CodeQL",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/runs/155016073344"
+        }
+      ],
+      "codeql_analyses": [
+        {
+          "id": 2433977652,
+          "commit_sha": "f29a8c9c97eaab5ff892bdcd3b21a04a78f370f50c56391121f642b191b97301",
+          "ref": "refs/pull/10/merge",
+          "category": "/language:actions",
+          "results_count": 0,
+          "error": "",
+          "created_at": "2026-12-18T08:47:45Z"
+        },
+        {
+          "id": 2433978304,
+          "commit_sha": "f29a8c9c97eaab5ff892bdcd3b21a04a78f370f50c56391121f642b191b97301",
+          "ref": "refs/pull/10/merge",
+          "category": "/language:python",
+          "results_count": 0,
+          "error": "",
+          "created_at": "2026-12-18T08:47:53Z"
+        }
+      ],
+      "open_code_scanning_alert_count": 0
+    },
+    {
+      "number": 11,
+      "url": "https://github.com/avibpy/KeepTabs/pull/11",
+      "head": "keeptabs/slice-4",
+      "base": "keeptabs/slice-3",
+      "source_head_sha": "06aab65454bf72147dadc889ae8e665f14b64c369e070758540ea48741646c92",
+      "merge_result_sha": "2cf6cada73ea252f8b8d2022dc09cdd3ec9f0b96c45c8c74b1bc27556608089e",
+      "all_13_expected_checks_passed": true,
+      "checks": [
+        {
+          "name": "Analyze (python)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259654010/job/155014855673"
+        },
+        {
+          "name": "Secret detection (gitleaks)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259654055/job/155014855572"
+        },
+        {
+          "name": "Lint and format",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656614/job/155015313899"
+        },
+        {
+          "name": "Analyze (python)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656563/job/155014980540"
+        },
+        {
+          "name": "Secret detection (gitleaks)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656562/job/155014964492"
+        },
+        {
+          "name": "Analyze (actions)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259654010/job/155014856188"
+        },
+        {
+          "name": "Analyze (actions)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656563/job/155014980092"
+        },
+        {
+          "name": "CodeQL required",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259654010/job/155014868584"
+        },
+        {
+          "name": "Dependency vulnerability audit (pip-audit)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259654055/job/155014856042"
+        },
+        {
+          "name": "Type check",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656614/job/155015313592"
+        },
+        {
+          "name": "CodeQL required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656563/job/155016003080"
+        },
+        {
+          "name": "Dependency vulnerability audit (pip-audit)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656562/job/155014964493"
+        },
+        {
+          "name": "Workflow audit (zizmor)",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259654055/job/155014855974"
+        },
+        {
+          "name": "Tests",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656614/job/155015313967"
+        },
+        {
+          "name": "Workflow audit (zizmor)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656562/job/155014964459"
+        },
+        {
+          "name": "Dependency review",
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259654055/job/155014856206"
+        },
+        {
+          "name": "CI required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656614/job/155018088120"
+        },
+        {
+          "name": "Dependency review",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656562/job/155014964160"
+        },
+        {
+          "name": "Security required",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259654055/job/155014865946"
+        },
+        {
+          "name": "Security required",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/actions/runs/50259656562/job/155015461311"
+        },
+        {
+          "name": "CodeQL",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/avibpy/KeepTabs/runs/155015431162"
+        }
+      ],
+      "codeql_analyses": [
+        {
+          "id": 2433970085,
+          "commit_sha": "2cf6cada73ea252f8b8d2022dc09cdd3ec9f0b96c45c8c74b1bc27556608089e",
+          "ref": "refs/pull/11/merge",
+          "category": "/language:actions",
+          "results_count": 0,
+          "error": "",
+          "created_at": "2026-12-18T08:46:29Z"
+        },
+        {
+          "id": 2433976214,
+          "commit_sha": "2cf6cada73ea252f8b8d2022dc09cdd3ec9f0b96c45c8c74b1bc27556608089e",
+          "ref": "refs/pull/11/merge",
+          "category": "/language:python",
+          "results_count": 0,
+          "error": "",
+          "created_at": "2026-12-18T08:47:28Z"
+        }
+      ],
+      "open_code_scanning_alert_count": 0
+    }
+  ],
+  "main_ruleset": {
+    "id": 29475151,
+    "enforcement": "active",
+    "bypass_actors": [],
+    "conditions": {
+      "ref_name": {
+        "exclude": [],
+        "include": [
+          "refs/heads/main"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "non_fast_forward"
+      },
+      {
+        "type": "required_linear_history"
+      },
+      {
+        "type": "pull_request",
+        "parameters": {
+          "required_approving_review_count": 0,
+          "dismiss_stale_reviews_on_push": true,
+          "required_reviewers": [],
+          "require_code_owner_review": false,
+          "require_last_push_approval": false,
+          "required_review_thread_resolution": true,
+          "require_extra_approval_for_unattributed_changes": true,
+          "allowed_merge_methods": [
+            "squash",
+            "rebase"
+          ]
+        }
+      },
+      {
+        "type": "required_status_checks",
+        "parameters": {
+          "strict_required_status_checks_policy": true,
+          "do_not_enforce_on_create": false,
+          "required_status_checks": [
+            {
+              "context": "CI required",
+              "integration_id": 15368
+            },
+            {
+              "context": "Security required",
+              "integration_id": 15368
+            },
+            {
+              "context": "CodeQL required",
+              "integration_id": 15368
+            }
+          ]
+        }
+      },
+      {
+        "type": "code_scanning",
+        "parameters": {
+          "code_scanning_tools": [
+            {
+              "tool": "CodeQL",
+              "security_alerts_threshold": "high_or_higher",
+              "alerts_threshold": "errors"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "clean_install": {
+    "seconds": 151.373,
+    "exit_code": 0,
+    "conditions": "Clean Git bundle clone; empty dedicated uv/npm caches, no venv/node_modules/config/databases. Prerequisite tools/Python/OS trust preinstalled, Docker image layers warm; new leaf certificate under existing trusted development CA. Not a cold machine or human onboarding measure.",
+    "full_checks": {
+      "security_passed": 548,
+      "total_passed": 549,
+      "types_lint_format_build_audits_secrets": "pass"
+    }
+  },
+  "fresh_recovery": {
+    "checks": {
+      "live_grant_and_connection_revocation": true,
+      "fresh_volume_and_configuration_recovery": true,
+      "ownership_acl_schema_exact_restore": true,
+      "pre_backup_access_and_refresh_denied_after_actual_idp_restore_and_reset": true,
+      "standalone_proposal_purge_and_acceptance_journal_reconciled": true,
+      "old_cookie_denied_after_restore": true,
+      "old_bearer_denied_after_restore": true,
+      "post_backup_deletion_replayed_before_serving": true,
+      "immutable_history_restored": true,
+      "post_backup_data_loss_explicit": true,
+      "fresh_consent_does_not_inherit_old_grants": true,
+      "new_grant_then_revocation_verified": true
+    },
+    "ddl_comparison": "Both app/IdP schema and ACL verified; only the exact known redundant pure-AND app title CHECK parentheses normalized. Role memberships and five recorded role attributes, database ACL/settings and matching runtime credentials checked. No password-hash comparison.",
+    "post_backup_data_loss_demonstrated": true,
+    "quarantined_before_serving": true,
+    "credentials_and_backups_not_published": true,
+    "quarantine_audit": {
+      "id": "114",
+      "request_id": "1c74b2f2-feef-4bf9-8b32-0dc2d3797bd0",
+      "database_actor": "keeptabs_migrator",
+      "actor_kind": "operator",
+      "operation": "restore.quarantined"
+    },
+    "general_real_user_quarantine_procedure_authorized": false,
+    "audit_metadata_provenance": "Separate post-run operator SELECT observation; not a check emitted by the restore harness.",
+    "comparison_scope": "Exact executed harness contains assertions for app+IdP schema, runtime/migrator five recorded role fields and memberships, database ACL/settings equality to trusted pre-disaster baseline, no PUBLIC CONNECT/TEMP, and runtime credential connectivity. It does not compare password hashes or independently prove every intended grantee.",
+    "checks_provenance": "Only flags actually emitted by the executed harness are listed as checks; separate observations/cleanup are labelled separately."
+  },
+  "upgrade": {
+    "scope": "Isolated synthetic keeptabs_test only; no real user data",
+    "from_source": "5cfb16b",
+    "from_revision": "0004",
+    "to_revision": "0009",
+    "per_version_reviewed_locks": true,
+    "record_versions_classification_preserved": true,
+    "erasure_tombstone_preserved": true,
+    "old_sessions_explicitly_revoked": true,
+    "mcp_disabled_and_ungranted_after_upgrade": true,
+    "repeated_upgrade_idempotent_schema_sha256": "082a1bfb5419f804fc53915b591ecf686ec7ec159f316fa74d1a1c76ecafabe7",
+    "matching_old_code_db_rollback_verified": true,
+    "rollback_target_must_be_empty": true,
+    "automatic_downgrade_supported": false,
+    "post_backup_changes_require_replay": "Rollback deliberately contains only known pre-upgrade state; real recovery requires separate journal and quarantine",
+    "database_returned_to": "0009"
+  },
+  "remaining_container_findings": [
+    {
+      "cve": "CVE-2026-91403",
+      "package": "java-21-openjdk-headless",
+      "installed": "1:21.0.13.1.2-1.2.el9",
+      "severity": "HIGH",
+      "fixed_version": null,
+      "status": "will_not_fix"
+    }
+  ],
+  "exception": {
+    "expiry_utc": "2026-12-31",
+    "scope": "loopback/synthetic only",
+    "extension": false
+  },
+  "human_measurements": {
+    "capture": "pending owner observation",
+    "acceptance": "pending owner observation",
+    "cold_machine_onboarding": "not measured; empty-cache local setup and clean Linux CI step are separately labelled"
+  },
+  "idp_reset_revocation": {
+    "scope": "Generated synthetic reference realm native offline import only; not a generic external IdP claim",
+    "old_access_live_before_reset": true,
+    "old_access_denied_after_reset": true,
+    "old_refresh_denied_after_reset": true,
+    "refresh_response_status": 400,
+    "refresh_error": "invalid_grant"
+  },
+  "operational_review_disposition": {
+    "F1": "Pre-backup access/refresh pair exercised after actual IdP backup+restore+reset; old refresh400invalid_grant, independent of KeepTabs quarantine",
+    "F2": "Complete IdP grant revocation before same-client reconsent documented",
+    "F3": "Every rollback follows full quarantine/journal procedure; tested0004 scope explicit",
+    "F4": "Standalone proposal purge and post-backup acceptance journal replayed/quarantined in synthetic recovery; real-user procedure remains an entry condition",
+    "F5": "Real-user written quarantine/replay procedure and owner authorization remain required/unfulfilled. Synthetic operator quarantine event recorded; audit metadata is a separate post-run observation, not a claimed harness manifest-link assertion.",
+    "F6": "Both schemas, DB ACLs/settings/memberships and working credentials verified; exact comparison scope stated",
+    "F7": "Publication grant limited to PR8-11/current task, not standing permission",
+    "F8": "Temporary secret material retired; ruleset versus secret push-protection bypass terms clarified; final current-head CI required"
+  },
+  "temporary_fixture_cleanup": {
+    "only_owned_synthetic_project_removed": true,
+    "main_project_untouched": true,
+    "temporary_databases_and_volumes_removed": true,
+    "temporary_backup_configuration_and_predisaster_secret_copies_removed": true,
+    "main_human_review_fixture_connection_revoked": true,
+    "main_pending_proposal_retained_for_owner": true,
+    "physical_media_erasure_claimed": false
+  },
+  "main_workspace_smoke": {
+    "health": 200,
+    "unauthenticated_records": 401,
+    "strict_tls": true,
+    "source_application_unchanged_by_operational_docs": true
+  },
+  "operational_review_followup_residuals": {
+    "R1": "Broad manifest-link claim removed; operator quarantine event retained as observed metadata only",
+    "R2": "Removed four post-processed summary flags from harness-produced checks; exact executed harness hash retained; metadata observation/cleanup separate",
+    "R3": "No-bypass-use assertion removed; two bypass mechanisms still distinguished",
+    "R4": "Verified role comparison scope names runtime/migrator and baseline DB ACL equality; normative real-data intended-grantee review remains required",
+    "R5": "Actual parent cleanup observation and private final-cleanup.json/hash recorded separately from restore harness",
+    "R6": "Only denial after restore/reset claimed, not universal causal proof"
+  },
+  "temporary_fixture_cleanup_observation_sha256": "84a80e3eec7403dbbf3b6e699bae85ce9ece251b7fb026cf48186cb91714700c",
+  "verification_inputs": [
+    {
+      "sha256": "6609f60f4579d7caf2581e0424b1f427a3ff1584207f8e7a782015f7e84db566",
+      "artifact": "clean-install.log"
+    },
+    {
+      "sha256": "3434fcc0d1f866f9b31441379383544a469d3331abc18b14dbeb24bc56749e0b",
+      "artifact": "clean-check.log"
+    },
+    {
+      "sha256": "ef8ec63b9954709e35e4d823aeb4e68808262553e36c3993c8527bb50bc7dce7",
+      "artifact": "tls-fixed-focused-check.log"
+    },
+    {
+      "sha256": "3b9ce0f11d91b20dcdc30feb94bec71e2889c82300560cd54686fceef11d9858",
+      "artifact": "restore-rehearsal.py"
+    },
+    {
+      "sha256": "09f6926ca1a94495ab7c886db827f2c7697e6595775b27193e0ec1ccbadfe227",
+      "artifact": "restore-fresh-volume.log"
+    },
+    {
+      "sha256": "87877b1177a210c385fb3308b3b517861a229389185996f60442ea84a41f7109",
+      "artifact": "upgrade-rehearsal.py"
+    },
+    {
+      "sha256": "9a10ef3a3d23c59b170c98d4bc6dd48eec4c8bf8e43108a18ce4b300095ff3fc",
+      "artifact": "upgrade-phase.py"
+    },
+    {
+      "sha256": "cf17c731dd232df602091ac3bf317808b71a8bf9049de966dd7aef4938bf32a6",
+      "artifact": "upgrade-rehearsal.log"
+    },
+    {
+      "sha256": "c87748fbb4eab272edb81e660a5b9a94dab6cf16ff8bd263e53244b2125e3ba7",
+      "artifact": "keycloak-scan.json"
+    },
+    {
+      "sha256": "3ea0074a567a3798abdb1e31874bb55afbe63312cfa3162f0fd5fb5b56c0211e",
+      "artifact": "idp-restore-revocation.py"
+    },
+    {
+      "sha256": "09f6926ca1a94495ab7c886db827f2c7697e6595775b27193e0ec1ccbadfe227",
+      "artifact": "restore-final-rehearsal.log"
+    }
+  ]
+}

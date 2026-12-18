@@ -10,11 +10,12 @@ from datetime import UTC, datetime
 from typing import Any, Protocol, cast
 
 import httpx
+import httpx2
 from joserfc import jwt
 from joserfc.errors import JoseError
 from joserfc.jwk import KeySet
 
-from keeptabs.auth.transport import BoundedTransport, ProviderResponseInvalid
+from keeptabs.auth.transport import BoundedOAuthTransport, BoundedTransport, ProviderResponseInvalid
 from keeptabs.config import Settings
 
 EXCHANGE_DEADLINE_SECONDS = 15.0
@@ -77,7 +78,7 @@ class OIDC:
             state=state,
             code_challenge_method="S256",
             token_endpoint_auth_method=CLIENT_AUTH_METHOD,
-            transport=BoundedTransport(self.context),
+            transport=BoundedOAuthTransport(self.context),
             trust_env=False,
             follow_redirects=False,
             timeout=10.0,
@@ -135,6 +136,7 @@ class OIDC:
             AuthlibError,
             JoseError,
             httpx.HTTPError,
+            httpx2.HTTPError,
             ValueError,
             KeyError,
             TypeError,

@@ -1,0 +1,535 @@
+{
+  "date": "2026-12-18",
+  "base_commit": "5cb040743854b6e9fb9d2de2eb7c5efa64594bbff818470d6b592ee63ae47e9f",
+  "snapshot": "Final uncommitted source; committed unchanged with this evidence",
+  "scope": "Locally executed checks only; no remote CI, human signoff or public/confidential authorization",
+  "commands": [
+    {
+      "command": "scripts/check.sh",
+      "log": ".context/slice5/final-check.log",
+      "log_sha256": "5216b25e995d90286868f4a33e9a4225580fd774f8fb18168726acf177a6b47e",
+      "exit_code": 0,
+      "security_passed": 548,
+      "total_passed": 549,
+      "security_skipped": 0,
+      "security_xfailed": 0,
+      "known_python_npm_vulnerabilities": 0,
+      "secret_scan": "pass",
+      "zizmor": "pass",
+      "types_lint_format_build": "pass"
+    },
+    {
+      "command": "npm test --prefix web",
+      "log": ".context/slice5/browser-check.log",
+      "log_sha256": "5357b5776b30a49159779c001335ab61af58171e9e1e2d871d17dc91af728f07",
+      "exit_code": 0,
+      "passed": 9,
+      "certificate_verification": true
+    },
+    {
+      "command": "post-review focused tests",
+      "log": ".context/slice5/review-followup-check.log",
+      "log_sha256": "17fe163e95c457698a997b5d42f3765328a8eedb529782b973c7dc17096bf32b",
+      "exit_code": 0,
+      "passed": 4
+    }
+  ],
+  "unchanged_controls": [
+    "Existing tests/security tracked files",
+    "GitHub workflows and permissions/action pins",
+    "uv.lock and project dependencies",
+    "npm runtime/development locks",
+    "Selected immutable container images",
+    "Lower three local slice refs",
+    "Java exception expiry2026-12-31 and local/synthetic scope"
+  ],
+  "dns_before": {
+    "async_deadline_seconds": 0.05,
+    "resolver_release_seconds": 0.65,
+    "actual_return_seconds": 0.656,
+    "deadline_exceeded": true,
+    "resolver_entered": true
+  },
+  "dns_after": {
+    "caller_deadline_seconds": 0.05,
+    "resolver_release_seconds": 0.65,
+    "actual_return_seconds": 0.051,
+    "returned_while_dns_blocked": true,
+    "outcome": "denied"
+  },
+  "review_findings": {
+    "F1": "Resolved: receipt after submit precommit reauth/audit; no postcommit read event",
+    "F2": "Resolved: owned resolver executor prevents admission release after Runner join expiry; event-ordered test proves denial then recovery",
+    "F3": "Resolved: per-exchange rather than per-request deadline, busy401 documented",
+    "F4": "Resolved documentation: newest20 and retained proposal bound, cleanup limits/remedy"
+  },
+  "native_handoff": "../alpha/measurements.json",
+  "native_fixture_cleanup": {
+    "project": "keeptabs-ad7b2ebdf4",
+    "main_project_untouched": "keeptabs-656eee827e",
+    "fixture_services_and_volumes_removed": true,
+    "native_mcp_credentials_logged_out": true,
+    "provider_credentials_accessed": false
+  },
+  "final_running_app": {
+    "origin": "https://localhost:55120",
+    "tls_verification": true,
+    "health_status": 200,
+    "landing_status": 200,
+    "unauthenticated_records_status": 401
+  },
+  "source_files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "fed5f518ae11be47be84a03635b9dfd57ce49f867d1544e563f72f2f255413fd"
+    },
+    {
+      "path": ".github/workflows/codeql.yml",
+      "sha256": "6c12f24711bffca96a783183a9e41bef5e0cd6688d0f2a7915062a2b75fd521b"
+    },
+    {
+      "path": ".github/workflows/security.yml",
+      "sha256": "f52e8b9533b5a678de7c2a0c56a0b2a7bbb8c403e3efea770320818448b4dca3"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "11df331406d484e8f0f8fcbfb67c9cb44ff888dbd6cc378242e61dce8412115a"
+    },
+    {
+      "path": "docs/alpha/measurements.json",
+      "sha256": "c9db2963a71c0b88b9985b64b3c88998506e264fbddf2b9fce968c091c246a1b"
+    },
+    {
+      "path": "docs/alpha/publication.md",
+      "sha256": "cc63954c65c8ed37dc7a8b8ca7d34b334de66319c193f6a3d02d485e38749781"
+    },
+    {
+      "path": "docs/alpha/quickstart.md",
+      "sha256": "ba5c4ede83171adf208e36534a0947ae641201eabe30331bee41a6a10a742a17"
+    },
+    {
+      "path": "docs/alpha/readiness.md",
+      "sha256": "69a829331b9ac1dcc5d67df8e2236caa9db401e69cab4d4a5bd319ecf135d12a"
+    },
+    {
+      "path": "docs/alpha/troubleshooting.md",
+      "sha256": "f25b8fde8efdbd3c2d8b434bff237c800b05cc5acebbe8b881911772fcacf061"
+    },
+    {
+      "path": "docs/alpha/workflows.md",
+      "sha256": "5e2a8d6e00c79550ee072e473e866b56e8fb146967bb700fd3411d2c6822fdb2"
+    },
+    {
+      "path": "docs/security/slice5-container-review.json",
+      "sha256": "dcb1b33b42a76e0047659b3c9c9221bfbbd65e133f62bbffed4633c7a9e3edf7"
+    },
+    {
+      "path": "local/Dockerfile.postgres",
+      "sha256": "e72989b95eedf7bcee27b26db760c1fb0b79bab587813430db5f9ca764297eb4"
+    },
+    {
+      "path": "local/compose.yaml",
+      "sha256": "7f5e3414181a5f0bcc8f0e7713ada11b688ec2628799573878d6708ca1d5ba67"
+    },
+    {
+      "path": "local/configure.py",
+      "sha256": "42b20463e32a3f29b2a0c168d52d47e42fe02d3b675ddaf191d895e73de6bfdb"
+    },
+    {
+      "path": "local/mcp_configure.py",
+      "sha256": "31cf08360285d8e26cc9b5d55d8de84bd7452aefcbe1384b88b053061ee96fa9"
+    },
+    {
+      "path": "local/readiness.py",
+      "sha256": "879e9a7d43091bb52743ccbfa3b4d695007abd04d09dfa3ae948a21c437e4e00"
+    },
+    {
+      "path": "migrations/env.py",
+      "sha256": "bccda0df744a14abb8d41cd51e68cd76db7b53324453268189b722856d259e21"
+    },
+    {
+      "path": "migrations/versions/0001_identity_workspace.py",
+      "sha256": "74c802eafdc8d9801eb76fbbeb4ca330e50ca9f43d7ea5ec4703bb08a2f1027c"
+    },
+    {
+      "path": "migrations/versions/0001_identity_workspace.sql",
+      "sha256": "07b3a6f92f4074691dace6cf47c23f2fbf8d134775401c2782ca85e7b4fa2f6f"
+    },
+    {
+      "path": "migrations/versions/0002_auth_hardening.py",
+      "sha256": "e29e7266d33aca935075dfc820544d864b5171f8306a798daf9d293812eea405"
+    },
+    {
+      "path": "migrations/versions/0002_auth_hardening.sql",
+      "sha256": "16ce9c1d24e0c91e25a4fe1e09bde6aeeaa2dd2ce1936b27c7351d22a9c822fd"
+    },
+    {
+      "path": "migrations/versions/0003_private_inbox.py",
+      "sha256": "21c53d17ab17e0ebbc5a190c227f3566c68afe609e4f973c5433330eca91d8a0"
+    },
+    {
+      "path": "migrations/versions/0003_private_inbox.sql",
+      "sha256": "563bfc8fe0d7f737d3b9270e0d46c7f5c4c1306fb64454f32142f5cda668781b"
+    },
+    {
+      "path": "migrations/versions/0004_record_organization.py",
+      "sha256": "25f44e40e77a213e7c8b74cdcd806c1a4d45b6cbfdeb8953e58a0bca60d34389"
+    },
+    {
+      "path": "migrations/versions/0004_record_organization.sql",
+      "sha256": "be1c95d399a684d386ed0e4b948560844f7e1634f84728b079962fca11a528ba"
+    },
+    {
+      "path": "migrations/versions/0005_mcp.py",
+      "sha256": "1fb695c614a40b35b9ca02439a8c820e9efa1af73945e82bb0b77f9db1c24107"
+    },
+    {
+      "path": "migrations/versions/0005_mcp.sql",
+      "sha256": "c107468cef290e61cd4ab25bf0a0958a0e344358986b0b237cf735f5a2845861"
+    },
+    {
+      "path": "migrations/versions/0006_mcp_proposals.py",
+      "sha256": "1113b7962c9395016a927278e8027e16d129bd33aea808dd17887f39e27d401a"
+    },
+    {
+      "path": "migrations/versions/0006_mcp_proposals.sql",
+      "sha256": "4e78e5697cb2e8aae422a1dca08a9658686970eb26192472a00423670a3ff582"
+    },
+    {
+      "path": "migrations/versions/0007_proposal_acceptance.py",
+      "sha256": "685d5ae87039db064209f7695b07a95b07d5331e5824327e9d84bef72d117263"
+    },
+    {
+      "path": "migrations/versions/0007_proposal_acceptance.sql",
+      "sha256": "5f19d4cbe8ddeca5981e4a244af2846e780915379b140a63e35b166f12b6ae92"
+    },
+    {
+      "path": "migrations/versions/0008_mcp_cursors.py",
+      "sha256": "58e5a0e0ff4b79842d2764ea3a86c6ab03ed357c4e9ff12ae09228f473214ccd"
+    },
+    {
+      "path": "migrations/versions/0008_mcp_cursors.sql",
+      "sha256": "4431d012642e2591624b6b21348a7f870de74b35753a56743c629da1c223d870"
+    },
+    {
+      "path": "migrations/versions/0009_mcp_bounds.py",
+      "sha256": "c26e206b80705ec756bd3cd8c3503fdeb1a52d50d4c4e0d0598bcf78f86f2f50"
+    },
+    {
+      "path": "migrations/versions/0009_mcp_bounds.sql",
+      "sha256": "938762923252276bfb78db398c8fc534c9d0f1f79641d6a7e86cbb796b442ca6"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "85db03710963e0a22fd486bfff0acd74a4612f8d267e833234e2583d3fd70582"
+    },
+    {
+      "path": "scripts/check.sh",
+      "sha256": "d94f1abbec6da85d320669abf0fe2eacec458698729964fe0f22de4e362e9eaf"
+    },
+    {
+      "path": "scripts/local.sh",
+      "sha256": "c97a831c1c6d7276974f570bf7c0ef7643205d13eb86cc3c6e3f417c14fa3d83"
+    },
+    {
+      "path": "scripts/prepare_pr_stack.py",
+      "sha256": "fc4e9601abe32b387f48c569e650d636506e273139756ba887feb739d1da21c7"
+    },
+    {
+      "path": "src/keeptabs/__init__.py",
+      "sha256": "4f2159940894daec7d35aab2c4a115293a197c56de9cef747d77c6dffb615f74"
+    },
+    {
+      "path": "src/keeptabs/app.py",
+      "sha256": "fa217873029f31fe0961bf508187e1003a856f2f1ec0d12829c48786ee52f2f9"
+    },
+    {
+      "path": "src/keeptabs/auth/__init__.py",
+      "sha256": "02763f7f9734a27ecfe1e257a898fa97c22e54cd2b9b5f3f419140dbb4d31220"
+    },
+    {
+      "path": "src/keeptabs/auth/browser.py",
+      "sha256": "d2c8959f7c1d0597ed7a2a1f0779fe51837021dcfba25b134ee0eeb1ee5e471d"
+    },
+    {
+      "path": "src/keeptabs/auth/limits.py",
+      "sha256": "d66767316f098186bc5d8674318e39d24b22494cacaeded5ce9f78050f83e43f"
+    },
+    {
+      "path": "src/keeptabs/auth/oidc.py",
+      "sha256": "2b1411fa692d1cc9660edc1a33f6bc6d1068f8d05cdf4b37cb969994e0a43b79"
+    },
+    {
+      "path": "src/keeptabs/auth/transport.py",
+      "sha256": "eedd05b1fb32eb2a366d2dc2f6ba4679a15da44926b98a017717fada04e4183f"
+    },
+    {
+      "path": "src/keeptabs/client_setup.py",
+      "sha256": "0418c4ae7e480e5158083b5c8c385ed90bb787d684a4481bedbc748070c002ea"
+    },
+    {
+      "path": "src/keeptabs/config.py",
+      "sha256": "171a39d0a8edcf2109fbe61d8a3048d6cb756849f22d1e8011248e339551055e"
+    },
+    {
+      "path": "src/keeptabs/db/__init__.py",
+      "sha256": "e8b346b28e55bb11b80a2ac3a9d747acb38a90610c8740c4c24745f97b1c4ac6"
+    },
+    {
+      "path": "src/keeptabs/db/store.py",
+      "sha256": "ffe37f34bd242729e106e408e12cb78340c689d4320f00db8d13765bd3b38d54"
+    },
+    {
+      "path": "src/keeptabs/manage.py",
+      "sha256": "d680a23cfe8ac6e83ca21d49cd09db2ff0cb944016e70ca1e2fc2c57f0e6f95f"
+    },
+    {
+      "path": "src/keeptabs/mcp/__init__.py",
+      "sha256": "20376c8719a22b7c819b9931b1d934d9d65a2ded37d0ce5cf9635a37248d4196"
+    },
+    {
+      "path": "src/keeptabs/mcp/authorization.py",
+      "sha256": "b2ee018706fae5b8509d97aac9a219a4972ba4f06a9c31f691308e9d16516776"
+    },
+    {
+      "path": "src/keeptabs/mcp/browser.py",
+      "sha256": "60522dd7724bb7904e7cb73b74d91e4882bc4b1246cdb429d2d9c2f8dec14edf"
+    },
+    {
+      "path": "src/keeptabs/mcp/deadline.py",
+      "sha256": "cd762729c009596c587d166cac79f0dc1ec758de8a6418f7584eef9fd6768e8a"
+    },
+    {
+      "path": "src/keeptabs/mcp/gateway.py",
+      "sha256": "f1ee8cc092c092f0314a91adfe9c0985d6859a2f7e6da48982a452d566395a21"
+    },
+    {
+      "path": "src/keeptabs/mcp/models.py",
+      "sha256": "b006decb45be7fe07e835543e06a8918cc1187b53682bf684ebd7949d4c25184"
+    },
+    {
+      "path": "src/keeptabs/mcp/server.py",
+      "sha256": "6265d53ee9a1c87d653248f0b0a7da6b0d3dc179e7b39149201de13bce746ef1"
+    },
+    {
+      "path": "src/keeptabs/mcp/tokens.py",
+      "sha256": "73475d274ce4ff275b0b051522f4419dadd71ba74474e3028794953c81b617ba"
+    },
+    {
+      "path": "src/keeptabs/records/__init__.py",
+      "sha256": "992c37f2ef8b3b4cba64b6ebb5775a3905bd35fb7a599042a1b568d08ce281e5"
+    },
+    {
+      "path": "src/keeptabs/records/authorization.py",
+      "sha256": "99a99689986711cba9cadf28047d6caa5f2ecd43e02200aa1d21afddaeb2fda9"
+    },
+    {
+      "path": "src/keeptabs/records/models.py",
+      "sha256": "ed9d16aed2bf9d28dcfca02003e91bd545b504d9ba347a36844334a5f5fd29f8"
+    },
+    {
+      "path": "src/keeptabs/records/organization.py",
+      "sha256": "77d8e806d853d49c67927db09910946a28e25ad3edd371ecf4262a7a2e534beb"
+    },
+    {
+      "path": "src/keeptabs/records/proposals.py",
+      "sha256": "41d673d2cfc1f8f44d4d1fd9402a1e7818bf4982b7448a6b127f6f97a67babd6"
+    },
+    {
+      "path": "src/keeptabs/records/queries.py",
+      "sha256": "339b9d51793eaa7568d6dda22333e588e001be28dcdd9075a548877889040c38"
+    },
+    {
+      "path": "src/keeptabs/records/routes.py",
+      "sha256": "e85da95bd61abbfe744406e2c90050decfdb14f8e4392ade443a3830ab24568e"
+    },
+    {
+      "path": "src/keeptabs/records/service.py",
+      "sha256": "f2959f22469a9b779250ed6fb4e10b8156e21830b28827e8142dc8a8f4cd2bf7"
+    },
+    {
+      "path": "src/keeptabs/records/text.py",
+      "sha256": "5e6fa1de8b3fd11dcb2313d5a3fd25964f5c812cd77d577e2c97978f282bceb6"
+    },
+    {
+      "path": "tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/browser_rate_budget.py",
+      "sha256": "4323a4b7a85c4b3ce4ca72fd229f13792bbed5d7b27e7913ba2a56de621ea627"
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": "ec090ce40399ce7f5291db318eded109305f59aee97d521b9019a5221f98a8b2"
+    },
+    {
+      "path": "tests/mcp_ui_fixture.py",
+      "sha256": "92d396c171342c35a30db332ad698bca29d683a5831a30d7cfe2b572caac570a"
+    },
+    {
+      "path": "tests/security/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/security/conftest.py",
+      "sha256": "c2168662a2b422e2d0fce2f9feb157d6f58247aeb7f6f60b8901ffa157b0abf0"
+    },
+    {
+      "path": "tests/security/mcp_oidc_helpers.py",
+      "sha256": "3022c9a60f7001e34e6b73cd0f49f76ca917f894693e9ce3f9a7daf8869b057a"
+    },
+    {
+      "path": "tests/security/oidc_helpers.py",
+      "sha256": "00d66fc6befe2f5c6471958bea4b8390e64ef09df9789a20931636972e9234ae"
+    },
+    {
+      "path": "tests/security/test_alpha_receipt.py",
+      "sha256": "185fe0e87c1f40050d16aa5f60ef6ffea7ff91c90737c2f55cbcac7d974fa075"
+    },
+    {
+      "path": "tests/security/test_alpha_setup.py",
+      "sha256": "9b407255c03f76b55bace1f7bd4a12caee8eaf73c54546876caf543c8a34cc99"
+    },
+    {
+      "path": "tests/security/test_auth_hardening.py",
+      "sha256": "8344ef23ada9f114d1a48a584e2ba18be90370f10d29e59704fb3cbe65188894"
+    },
+    {
+      "path": "tests/security/test_auth_revocation_race.py",
+      "sha256": "36733b069de0812327d72cd9d3f8f4f6f30d8223d5859b659d0ffb736789b6de"
+    },
+    {
+      "path": "tests/security/test_browser_auth.py",
+      "sha256": "59b39c03a198814238001adf88d3fd6f1c77f55137aec6917a4079474324a840"
+    },
+    {
+      "path": "tests/security/test_inbox.py",
+      "sha256": "a26e41b7f545768ea48f20a04415996dce9dd6ccf702f6a909f4ecb8e33884be"
+    },
+    {
+      "path": "tests/security/test_inbox_concurrency.py",
+      "sha256": "eb2ee20b3356ef211b7a10e5bb388a586242a2e828ff7c45cfa5dedc09acc530"
+    },
+    {
+      "path": "tests/security/test_mcp_browser.py",
+      "sha256": "723426955f8defbabab4a568062212c4c814492a307eabde51f2af8363f8c053"
+    },
+    {
+      "path": "tests/security/test_mcp_concurrency.py",
+      "sha256": "e1c58550a815905dae4511219e2cc5505c12c644f0b1d13ae7fd5c81ae686968"
+    },
+    {
+      "path": "tests/security/test_mcp_dns_deadline.py",
+      "sha256": "eb2e8333cd5ea6059cb369515e85d954d860dc1ac9f32eed9738245900f5bf9c"
+    },
+    {
+      "path": "tests/security/test_mcp_isolation.py",
+      "sha256": "668dd0713e7cdb67e934d0d4e849f5beb41055c9fe6c17e0a778f79e1d2905e0"
+    },
+    {
+      "path": "tests/security/test_mcp_oidc.py",
+      "sha256": "d0bf847676a2d270a8561c1044aa23da77352a4c3b0580fc69b6153e900593a3"
+    },
+    {
+      "path": "tests/security/test_mcp_proposals.py",
+      "sha256": "e5b2bbfd8d5f91e7769392113691557cf777459b1a35cd8f9d53dfa6a8944608"
+    },
+    {
+      "path": "tests/security/test_mcp_protocol.py",
+      "sha256": "b807ee3ccfb2d6c28854a659575076664e67d03222adf452bcf4b164b2125559"
+    },
+    {
+      "path": "tests/security/test_mcp_tokens.py",
+      "sha256": "b63adff2abd50393766f4ec3f21a1dd68305ed7d9467ea45fe40c82e0f04707b"
+    },
+    {
+      "path": "tests/security/test_mcp_transport.py",
+      "sha256": "d6cdb59ead6adda3a57022f47b4eb6573db1efb0a58aab8aa73c69830d3574e4"
+    },
+    {
+      "path": "tests/security/test_oidc_validation.py",
+      "sha256": "29110a0c55f00c6513c36bdc4093c979a4ebeb617b4f8acee30673671b29f38a"
+    },
+    {
+      "path": "tests/security/test_organization.py",
+      "sha256": "b311e7047a439638fecbaec7ba3ecbc48c48e53d82a3e0db611991c4779c626c"
+    },
+    {
+      "path": "tests/security/test_personal_alpha_workflow.py",
+      "sha256": "40c7b785f95c0e6ff8046823b77dce1134da6aa73193b36163188623a1d86cef"
+    },
+    {
+      "path": "tests/security/test_repository_hygiene.py",
+      "sha256": "ac14b8c3d34458e6b7a384afa5db8951c9032983bfa4657b804067a160e2105b"
+    },
+    {
+      "path": "tests/security/test_request_limits.py",
+      "sha256": "8cdf9f4943865b7feb036df19c12918df033f9e9edcc0a874f9e81f975be3dfc"
+    },
+    {
+      "path": "tests/security/test_session_audit.py",
+      "sha256": "a6cd1429005aef3164a608d9122567d3c08a97f7cf08f5c19fcc173989854117"
+    },
+    {
+      "path": "tests/security/test_skip_guard.py",
+      "sha256": "3ba93033055d7307088913040b4efc0d45c31eed4ef83f247a9f336b449c2d1e"
+    },
+    {
+      "path": "tests/security/test_workflow_hardening.py",
+      "sha256": "f9c532e952467c88cb53f0fe83dad9f392d81be47d430e70a13762a5124b586b"
+    },
+    {
+      "path": "tests/security/test_workspace_isolation.py",
+      "sha256": "dc803c502178e8178e275979a713bfe4ced4dad883ba33e439854550901be57d"
+    },
+    {
+      "path": "tests/test_package.py",
+      "sha256": "f2fac62368666a929a83324dbe1a77119c2531459eb122f5b5f0cd3bd067cd13"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "6484b18b2235dc2716a35b187be019849a1718b0b27cb0ec78e236764a509c54"
+    },
+    {
+      "path": "web/package-lock.json",
+      "sha256": "aee8ce602a0d80b74604175bd45a72403d0237e06f346d4bd28c42af24647343"
+    },
+    {
+      "path": "web/package.json",
+      "sha256": "6463daa20e4436ba3ebdd1071983f1a87698d2c500dc9776536ccfcdc312a411"
+    },
+    {
+      "path": "web/playwright.config.ts",
+      "sha256": "c0081502c1613f62a8801a974476fe6ea6821a30c77ddefbe713ceba45b7ed53"
+    },
+    {
+      "path": "web/src/AgentPanel.tsx",
+      "sha256": "80063732c0c044467202d465b05b1bd514c3d1fbe2870c210c451425d40d5d0e"
+    },
+    {
+      "path": "web/src/Inbox.tsx",
+      "sha256": "93e57cad5d1b86802fcad29438499b2fa9ca727412aaff02b95adc0aa5612559"
+    },
+    {
+      "path": "web/src/OrganizationFields.tsx",
+      "sha256": "63d77be5089ed8ff0bc03c51625cbb568e2ebd8e22fd437afbb6c8961687c6f6"
+    },
+    {
+      "path": "web/src/RecordFilters.tsx",
+      "sha256": "6779015e44572a782ab786ad6f3658634a82cc634b27076100c598407bf6f616"
+    },
+    {
+      "path": "web/src/main.tsx",
+      "sha256": "3d8cbd777db6cd711d526a04734a96241de1f58e9e7d8f4640c232dea4f701f2"
+    },
+    {
+      "path": "web/src/style.css",
+      "sha256": "89e50c9aebcdca1ed18a2c37989ad7493ebcf32c3a2808c459afc937c8246650"
+    },
+    {
+      "path": "web/src/vite-env.d.ts",
+      "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+    }
+  ]
+}

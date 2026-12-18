@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from sqlalchemy import Connection, Engine, func, select, text
 
 from keeptabs.db.store import Principal
-from keeptabs.records.authorization import AccessDenied, Action, Authority
+from keeptabs.records.authorization import AccessDenied, Action, Authority, PreparableAuthority
 from keeptabs.records.models import Content, ExpectedVersion, Page, Record, Revision, Summary
 from keeptabs.records.organization import (
     ACTIVE,
@@ -77,10 +77,20 @@ class RecordService:
     def transaction(
         self, authority: Authority, action: Action, request_id: UUID
     ) -> Iterator[tuple[Connection, Principal]]:
-        # New transports cannot implicitly expose browser-private records.
-        if authority.channel != "browser":
+        # MCP is limited to RLS-filtered reads and separate private proposals.
+        if authority.channel not in {"browser", "mcp"} or (
+            authority.channel == "mcp" and action not in {Action.READ, Action.PROPOSE}
+        ):
             raise AccessDenied
+        if isinstance(authority, PreparableAuthority):
+            # Network authentication must not consume a pooled connection before
+            # the initial database decision. The final decision remains live.
+            authority = authority.prepare()
         with self.engine.begin() as connection:
+            if authority.channel == "browser" and action != Action.READ:
+                # Browser writes/revocation must outwait a bounded final MCP
+                # introspection while sharing the same canonical/authority locks.
+                connection.exec_driver_sql("SET LOCAL lock_timeout = '7s'")
             principal = authority.require(connection, action, request_id, touch=True)
             yield connection, principal
             # Reauthorize after work, before committing mutations or releasing data.
@@ -110,7 +120,8 @@ class RecordService:
                     "SELECT r.id,v.version,v.id AS version_id,v.title,v.description,v.archived,"
                     "r.created_at,v.created_at AS updated_at,v.record_type,v.status,"
                     "v.priority,v.tags, "
-                    "v.deadline_at,v.source_channel,v.owner_id AS source_actor,r.trust "
+                    "v.deadline_at,v.source_channel,v.owner_id AS source_actor,r.trust, "
+                    "v.source_proposal_id,v.submission_connection_id,v.submission_client_id "
                     "FROM public.records r "
                     "JOIN public.record_versions v ON v.tenant_id=r.tenant_id "
                     "AND v.record_id=r.id "
@@ -132,6 +143,9 @@ class RecordService:
             "actor_id": data.pop("source_actor"),
             "recorded_at": data["updated_at"],
             "trust": data.pop("trust"),
+            "proposal_id": data.pop("source_proposal_id"),
+            "connection_id": data.pop("submission_connection_id"),
+            "configured_client_id": data.pop("submission_client_id"),
         }
         data["allowed_statuses"] = sorted(
             {data["status"]} | (set() if data["archived"] else TRANSITIONS[data["status"]])
@@ -150,30 +164,43 @@ class RecordService:
         value = content(title, description)
         classification = organization(organization_fields)
         with self.transaction(authority, Action.CREATE, request_id) as (connection, principal):
-            identifier = uuid4()
-            params = {
-                **scoped(principal, identifier),
-                "title": value.title,
-                "description": value.description,
-                **classification.model_dump(),
-            }
-            connection.execute(
-                text(
-                    "INSERT INTO public.records(id,tenant_id,owner_id,current_version) "
-                    "VALUES(:id,:tenant,:owner,1)"
-                ),
-                params,
-            )
-            connection.execute(
-                text(
-                    "INSERT INTO public.record_versions(tenant_id,record_id,owner_id,version,"
-                    "title,description,archived,record_type,status,priority,tags,deadline_at) "
-                    "VALUES(:tenant,:id,:owner,1,:title,:description,false,"
-                    ":record_type,:status,:priority,:tags,:deadline_at)"
-                ),
-                params,
-            )
-            result = self.snapshot(connection, principal, identifier)
+            result = self._create(connection, principal, value, classification)
+        return result
+
+    def _create(
+        self,
+        connection: Connection,
+        principal: Principal,
+        value: Content,
+        classification: Organization,
+        source_proposal: UUID | None = None,
+    ) -> Record:
+        identifier = uuid4()
+        params = {
+            **scoped(principal, identifier),
+            "title": value.title,
+            "source_proposal": source_proposal,
+            "description": value.description,
+            **classification.model_dump(),
+        }
+        connection.execute(
+            text(
+                "INSERT INTO public.records(id,tenant_id,owner_id,current_version) "
+                "VALUES(:id,:tenant,:owner,1)"
+            ),
+            params,
+        )
+        connection.execute(
+            text(
+                "INSERT INTO public.record_versions(tenant_id,record_id,owner_id,version,"
+                "title,description,archived,record_type,status,priority,tags,"
+                "deadline_at,source_proposal_id) "
+                "VALUES(:tenant,:id,:owner,1,:title,:description,false,"
+                ":record_type,:status,:priority,:tags,:deadline_at,:source_proposal)"
+            ),
+            params,
+        )
+        result = self.snapshot(connection, principal, identifier)
         return result
 
     def read(
@@ -249,12 +276,18 @@ class RecordService:
         *,
         filters: Filters | None = None,
         archived: bool = False,
+        observations: list[tuple[UUID, int]] | None = None,
     ) -> Counts:
         criteria = filters_value(filters)
         with self.transaction(authority, Action.READ, request_id) as (connection, principal):
             identifiers = self.lock_scope(connection, principal, archived)
             as_of = connection.execute(text("SELECT clock_timestamp()")).scalar_one()
             rows = selection(principal, identifiers, criteria, as_of).subquery()
+            if observations is not None:
+                observations.extend(
+                    (row[0], row[1])
+                    for row in connection.execute(select(rows.c.id, rows.c.version)).all()
+                )
             active = rows.c.status.in_(ACTIVE) & ~rows.c.archived
             statement = select(
                 func.count().filter(active).label("outstanding"),
@@ -325,50 +358,65 @@ class RecordService:
     ) -> Record:
         action = Action.ARCHIVE if archive else Action.EDIT
         with self.transaction(authority, action, request_id) as (connection, principal):
-            current = self.snapshot(connection, principal, record_id)
-            if current.archived or current.version != version:
-                raise VersionConflict
-            merged = Organization.model_validate(
-                {
-                    **current.model_dump(include=set(ORGANIZATION_FIELDS)),
-                    **(
-                        {}
-                        if classification is None
-                        else classification.model_dump(exclude_unset=True)
-                    ),
-                }
+            result = self._change(
+                connection, principal, record_id, version, value, classification, archive=archive
             )
-            if merged.status != current.status and merged.status not in TRANSITIONS[current.status]:
-                raise InvalidRecord
-            params = {
-                **merged.model_dump(),
-                **scoped(principal, record_id),
-                "expected": version,
-                "archived": archive,
-                "title": current.title if value is None else value.title,
-                "description": current.description if value is None else value.description,
+        return result
+
+    def _change(
+        self,
+        connection: Connection,
+        principal: Principal,
+        record_id: UUID,
+        version: int,
+        value: Content | None,
+        classification: Organization | None,
+        *,
+        archive: bool,
+        source_proposal: UUID | None = None,
+    ) -> Record:
+        current = self.snapshot(connection, principal, record_id)
+        if current.archived or current.version != version:
+            raise VersionConflict
+        merged = Organization.model_validate(
+            {
+                **current.model_dump(include=set(ORGANIZATION_FIELDS)),
+                **({} if classification is None else classification.model_dump(exclude_unset=True)),
             }
-            changed = connection.execute(
-                text(
-                    "UPDATE public.records SET "
-                    "current_version=current_version+1,archived=:archived "
-                    "WHERE tenant_id=:tenant AND owner_id=:owner AND id=:id AND deleted_at IS NULL "
-                    "AND NOT archived AND current_version=:expected RETURNING current_version"
-                ),
-                params,
-            ).scalar_one_or_none()
-            if changed is None:
-                raise VersionConflict
-            connection.execute(
-                text(
-                    "INSERT INTO public.record_versions(tenant_id,record_id,owner_id,version,"
-                    "title,description,archived,record_type,status,priority,tags,deadline_at) "
-                    "VALUES(:tenant,:id,:owner,:version,:title,:description,:archived,"
-                    ":record_type,:status,:priority,:tags,:deadline_at)"
-                ),
-                {**params, "version": changed},
-            )
-            result = self.snapshot(connection, principal, record_id)
+        )
+        if merged.status != current.status and merged.status not in TRANSITIONS[current.status]:
+            raise InvalidRecord
+        params = {
+            **merged.model_dump(),
+            **scoped(principal, record_id),
+            "expected": version,
+            "source_proposal": source_proposal,
+            "archived": archive,
+            "title": current.title if value is None else value.title,
+            "description": current.description if value is None else value.description,
+        }
+        changed = connection.execute(
+            text(
+                "UPDATE public.records SET "
+                "current_version=current_version+1,archived=:archived "
+                "WHERE tenant_id=:tenant AND owner_id=:owner AND id=:id AND deleted_at IS NULL "
+                "AND NOT archived AND current_version=:expected RETURNING current_version"
+            ),
+            params,
+        ).scalar_one_or_none()
+        if changed is None:
+            raise VersionConflict
+        connection.execute(
+            text(
+                "INSERT INTO public.record_versions(tenant_id,record_id,owner_id,version,"
+                "title,description,archived,record_type,status,priority,tags,"
+                "deadline_at,source_proposal_id) "
+                "VALUES(:tenant,:id,:owner,:version,:title,:description,:archived,"
+                ":record_type,:status,:priority,:tags,:deadline_at,:source_proposal)"
+            ),
+            {**params, "version": changed},
+        )
+        result = self.snapshot(connection, principal, record_id)
         return result
 
     def history(

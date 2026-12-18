@@ -1,0 +1,90 @@
+{
+  "schema_sha256": "4d9414e52bf80ba259d87a5603a79c4c368ca5deb630a84cd29ba8700f120484",
+  "acl_and_owner_sha256": "1171beade8cbeeada6765cda3c83d57cc82ad75b5f7706017d30b25e3f887680",
+  "schema_bytes": 68442,
+  "acl_owner_entries": 259,
+  "exact_match": true,
+  "fresh_test_db": "recreated from empty 0001 through 0009",
+  "main_data": "preserved",
+  "included": "function bodies, SECURITY DEFINER/search_path, triggers, RLS policies/flags, constraints/indexes/defaults, database/schema/relation/column/function owners and ACLs",
+  "source_base": "5cfb16b",
+  "source_manifest": "slice4-source-manifest.json",
+  "migration_sources": [
+    {
+      "path": "migrations/env.py",
+      "sha256": "bccda0df744a14abb8d41cd51e68cd76db7b53324453268189b722856d259e21"
+    },
+    {
+      "path": "migrations/versions/0001_identity_workspace.py",
+      "sha256": "74c802eafdc8d9801eb76fbbeb4ca330e50ca9f43d7ea5ec4703bb08a2f1027c"
+    },
+    {
+      "path": "migrations/versions/0001_identity_workspace.sql",
+      "sha256": "07b3a6f92f4074691dace6cf47c23f2fbf8d134775401c2782ca85e7b4fa2f6f"
+    },
+    {
+      "path": "migrations/versions/0002_auth_hardening.py",
+      "sha256": "e29e7266d33aca935075dfc820544d864b5171f8306a798daf9d293812eea405"
+    },
+    {
+      "path": "migrations/versions/0002_auth_hardening.sql",
+      "sha256": "16ce9c1d24e0c91e25a4fe1e09bde6aeeaa2dd2ce1936b27c7351d22a9c822fd"
+    },
+    {
+      "path": "migrations/versions/0003_private_inbox.py",
+      "sha256": "21c53d17ab17e0ebbc5a190c227f3566c68afe609e4f973c5433330eca91d8a0"
+    },
+    {
+      "path": "migrations/versions/0003_private_inbox.sql",
+      "sha256": "563bfc8fe0d7f737d3b9270e0d46c7f5c4c1306fb64454f32142f5cda668781b"
+    },
+    {
+      "path": "migrations/versions/0004_record_organization.py",
+      "sha256": "25f44e40e77a213e7c8b74cdcd806c1a4d45b6cbfdeb8953e58a0bca60d34389"
+    },
+    {
+      "path": "migrations/versions/0004_record_organization.sql",
+      "sha256": "be1c95d399a684d386ed0e4b948560844f7e1634f84728b079962fca11a528ba"
+    },
+    {
+      "path": "migrations/versions/0005_mcp.py",
+      "sha256": "1fb695c614a40b35b9ca02439a8c820e9efa1af73945e82bb0b77f9db1c24107"
+    },
+    {
+      "path": "migrations/versions/0005_mcp.sql",
+      "sha256": "c107468cef290e61cd4ab25bf0a0958a0e344358986b0b237cf735f5a2845861"
+    },
+    {
+      "path": "migrations/versions/0006_mcp_proposals.py",
+      "sha256": "1113b7962c9395016a927278e8027e16d129bd33aea808dd17887f39e27d401a"
+    },
+    {
+      "path": "migrations/versions/0006_mcp_proposals.sql",
+      "sha256": "4e78e5697cb2e8aae422a1dca08a9658686970eb26192472a00423670a3ff582"
+    },
+    {
+      "path": "migrations/versions/0007_proposal_acceptance.py",
+      "sha256": "685d5ae87039db064209f7695b07a95b07d5331e5824327e9d84bef72d117263"
+    },
+    {
+      "path": "migrations/versions/0007_proposal_acceptance.sql",
+      "sha256": "5f19d4cbe8ddeca5981e4a244af2846e780915379b140a63e35b166f12b6ae92"
+    },
+    {
+      "path": "migrations/versions/0008_mcp_cursors.py",
+      "sha256": "58e5a0e0ff4b79842d2764ea3a86c6ab03ed357c4e9ff12ae09228f473214ccd"
+    },
+    {
+      "path": "migrations/versions/0008_mcp_cursors.sql",
+      "sha256": "4431d012642e2591624b6b21348a7f870de74b35753a56743c629da1c223d870"
+    },
+    {
+      "path": "migrations/versions/0009_mcp_bounds.py",
+      "sha256": "c26e206b80705ec756bd3cd8c3503fdeb1a52d50d4c4e0d0598bcf78f86f2f50"
+    },
+    {
+      "path": "migrations/versions/0009_mcp_bounds.sql",
+      "sha256": "938762923252276bfb78db398c8fc534c9d0f1f79641d6a7e86cbb796b442ca6"
+    }
+  ]
+}

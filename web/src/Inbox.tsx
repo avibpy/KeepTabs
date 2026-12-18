@@ -3,13 +3,13 @@ import { draftFrom, label, OrganizationFields, payload, statuses, type Organizat
 import { emptyFilters, queryString, RecordFilters, type FilterValues } from './RecordFilters';
 
 export type Identity = { user_id: string; workspace_id: string; csrf_token: string };
-type Item = Organization & { allowed_statuses: string[]; source: { channel: string; recorded_at: string; trust: string }; id: string; version: number; title: string; description: string; archived: boolean; created_at: string; updated_at: string };
+type Item = Organization & { allowed_statuses: string[]; source: { channel: string; recorded_at: string; trust: string; proposal_id?: string | null; configured_client_id?: string | null }; id: string; version: number; title: string; description: string; archived: boolean; created_at: string; updated_at: string };
 type Summary = Omit<Item, 'description' | 'source' | 'allowed_statuses'>;
 type Revision = { version: number; archived: boolean; created_at: string };
 type Counts = { outstanding: number; urgent: number; overdue: number; waiting: number; as_of: string };
 type Page = { records: Summary[]; next_cursor: string | null };
 
-export function Inbox({ identity, refreshSession }: { identity: Identity; refreshSession: () => Promise<boolean> }) {
+export function Inbox({ identity, refreshSession, revisionSignal = 0 }: { identity: Identity; refreshSession: () => Promise<boolean>; revisionSignal?: number }) {
   const [archived, setArchived] = useState(false);
   const [items, setItems] = useState<Summary[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -86,7 +86,7 @@ export function Inbox({ identity, refreshSession }: { identity: Identity; refres
     void list(archived);
     return () => { ++viewGeneration.current; };
     // One generation covers both filter loads and mutation refreshes.
-  }, [archived, filters]);
+  }, [archived, filters, revisionSignal]);
 
   function reset(item: Item | null) {
     setSelected(item); setTitle(item?.title ?? ''); setDescription(item?.description ?? ''); setOrganization(draftFrom(item));
@@ -157,7 +157,7 @@ export function Inbox({ identity, refreshSession }: { identity: Identity; refres
         </form>
         {selected && <div className="record-tools"><button className="text-button" disabled={busy} onClick={() => void perform(async () => { const page = await api<Revision[]>(`/api/records/${selected.id}/versions`); setRevisions(page); setHistoryMore(page.length === 50); })}>View editing history</button><button className="text-button danger" disabled={busy || loading} onClick={purge}>Permanently delete</button></div>}
         {revisions.length > 0 && <section className="history" aria-label="Editing history"><h3>Editing history</h3><p>Saved versions stay unchanged until you permanently delete the record.</p><ol>{revisions.map(revision => <li key={revision.version}><button className="text-button" disabled={busy} onClick={() => void perform(async () => setHistorical(await api<Item>(`/api/records/${selected!.id}/versions/${revision.version}`)))}>Version {revision.version}{revision.archived ? ' · Archived' : ''} <time>{new Date(revision.created_at).toLocaleString()}</time></button></li>)}</ol>{historyMore && <button className="secondary" disabled={busy} onClick={() => void perform(async () => { const page = await api<Revision[]>(`/api/records/${selected!.id}/versions?before=${revisions[revisions.length - 1].version}`); setRevisions(current => [...current, ...page]); setHistoryMore(page.length === 50); })}>Load older versions</button>}</section>}
-        {selected && <p className="source-note">Private {selected.source.channel} capture · saved {new Date((historical ?? selected).source.recorded_at).toLocaleString()}</p>}
+        {selected && <p className="source-note">{(historical ?? selected).source.proposal_id ? <>Private proposal accepted in browser · configured client {(historical ?? selected).source.configured_client_id} · executable identity unverified</> : <>Private {(historical ?? selected).source.channel} capture</>} · saved {new Date((historical ?? selected).source.recorded_at).toLocaleString()}</p>}
         <p className="editor-footnote">Private to your account. Avoid storing credentials. No AI connection needed.</p>
       </section>
     </div>

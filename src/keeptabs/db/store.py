@@ -36,7 +36,9 @@ def bind_context(connection: Connection, principal: Principal) -> None:
     connection.execute(
         text(
             "SELECT set_config('keeptabs.tenant_id', :tenant, true), "
-            "set_config('keeptabs.user_id', :user, true)"
+            "set_config('keeptabs.user_id', :user, true), "
+            "set_config('keeptabs.channel','browser',true), "
+            "set_config('keeptabs.connection_id','',true)"
         ),
         {"tenant": str(principal.tenant_id), "user": str(principal.user_id)},
     )
@@ -82,11 +84,12 @@ def validate_runtime_role(engine: Engine) -> None:
                     "SELECT pg_get_userbyid(relowner) <> current_user AND relrowsecurity "
                     "AND relforcerowsecurity FROM pg_class WHERE oid IN "
                     "('public.workspaces'::regclass,'public.audit_events'::regclass,"
-                    "'public.records'::regclass,'public.record_versions'::regclass)"
+                    "'public.records'::regclass,'public.record_versions'::regclass,"
+                    "'public.record_proposals'::regclass)"
                 )
             )
             .scalars()
             .all()
         )
-        if not role or len(tables) != 4 or not all(tables):
+        if not role or len(tables) != 5 or not all(tables):
             raise RuntimeError("Application requires the restricted non-owner runtime role and RLS")

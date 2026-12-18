@@ -1,0 +1,28 @@
+**Verdict: PASS WITH CONDITIONS.** I found no remaining local-synthetic code blocker or regression in the supplied sources. This was a static read only; I ran nothing, and the test results are as you reported them.
+
+## Follow-up items
+
+| Item | Static result |
+|---|---|
+| **N1** | **Closed for HTTP.** `MCPBoundary` is the outermost user middleware, so paths other than `/mcp` get a 404 before SDK authentication. The parent metadata route matches before the root mount. The regression would fail if introspection were reached. One WebSocket gap remains (R1). |
+| **N2** | **Closed, subject to the bound run.** The 10s statement and idle limits exceed the 7s lock wait and 5s AS bound. The 4.8s stall exceeds the old 3s lock wait, so the test exercises the fix. |
+| **N3** | **Accurately retained** as an availability limitation before any external AS is used. It isn't reachable with the numeric-IP reference endpoint. |
+| **N4** | **Closed for authentication failures.** These errors propagate to the boundary and return a generic 503. The scheme check no longer rebuilds a URL from `Host`. |
+| **N5** | **Closed.** Acceptance stays disabled until the comparison loads and the versions match. The server independently enforces the version check if the UI comparison is out of date. |
+| **Mutation wait** | **Correct.** `SET LOCAL` runs before session resolution and covers both transactions in proposal acceptance and deletion. |
+| **Grant lock order** | **Correct.** The preliminary read takes no record lock. The SQL function then locks connection before record, matching the MCP order, and repeats the version check. |
+
+## Conditions
+1. **Final runs:** the full backend and browser reruns must pass and be bound to these exact source hashes. The earlier 531-test result doesn't cover later edits.
+2. **Main schema comparison:** it must show no differences from the fresh migration build. Include function bodies and owners, `SECURITY DEFINER` and `search_path` settings, triggers, RLS policies and flags, constraints, indexes, and table, column and function ACLs. A matching migration revision alone isn't enough.
+
+## Non-blocking findings
+- **R1 (low, recommended):** `MCPBoundary` passes every non-HTTP scope through, including `websocket`.
+  - **Effect:** if the server has WebSocket support, an upgrade request with a bearer token could reach SDK authentication and introspection on any otherwise unmatched path. It would skip the source limiter and the boundary's error handling.
+  - **Impact:** I see no record disclosure path, because the tools are served over HTTP only.
+  - **Fix:** close `websocket` scopes in the boundary and pass through only `lifespan`. Add a regression using the forbidden introspector.
+- **R2 (minor):** the source-limiter database call sits outside the boundary's `try`. An outage there should give a generic 500 instead of the intended 503, and it still fails closed.
+- **R3 (minor):** if a record changes between the grant route's preliminary read and the SQL check, the response is 404 instead of 409. No stale grant is created.
+
+## Limits
+`RequestLimits`, the server launch flags, `db/store.py`, earlier migrations and `tests/mcp_ui_fixture.py` were not supplied, so I did not verify them. This verdict covers loopback use with synthetic data only. It is not human review, merge authority, or approval for public or confidential deployment. The Java exception still expires on 2026-12-31.

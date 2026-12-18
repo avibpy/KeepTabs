@@ -1,0 +1,23 @@
+from pathlib import Path
+import json,hashlib
+from sqlalchemy import create_engine,text
+op=json.loads(Path('.context/local/operator.json').read_text())
+q="""
+SELECT 'function' AS kind,n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||')' AS name,p.proowner::regrole::text AS owner,coalesce(p.proacl::text,'') AS acl FROM pg_proc p JOIN pg_namespace n ON p.pronamespace=n.oid WHERE n.nspname IN ('auth','public')
+UNION ALL SELECT 'relation',n.nspname||'.'||c.relname,c.relowner::regrole::text,coalesce(c.relacl::text,'') FROM pg_class c JOIN pg_namespace n ON c.relnamespace=n.oid WHERE n.nspname IN ('auth','public')
+UNION ALL SELECT 'column',n.nspname||'.'||c.relname||'.'||a.attname,c.relowner::regrole::text,coalesce(a.attacl::text,'') FROM pg_attribute a JOIN pg_class c ON a.attrelid=c.oid JOIN pg_namespace n ON c.relnamespace=n.oid WHERE n.nspname IN ('auth','public') AND a.attnum>0 AND NOT a.attisdropped
+UNION ALL SELECT 'schema',nspname,nspowner::regrole::text,coalesce(nspacl::text,'') FROM pg_namespace WHERE nspname IN ('auth','public')
+UNION ALL SELECT 'database','current',datdba::regrole::text,coalesce(datacl::text,'') FROM pg_database WHERE datname=current_database()
+ORDER BY 1,2
+"""
+rows=[]
+for key in ('migration_url','test_migration_url'):
+ e=create_engine(op[key],hide_parameters=True)
+ with e.connect() as c:rows.append([list(r) for r in c.execute(text(q))])
+ e.dispose()
+assert rows[0]==rows[1], 'Owners/ACL mismatch'
+# Saved schema-only dumps already compare exact function bodies, RLS flags and
+# policies, triggers, constraints, indexes, defaults, and SECURITY DEFINER paths.
+a=Path('.context/slice4-keeptabs-schema.sql').read_bytes();b=Path('.context/slice4-keeptabs_test-schema.sql').read_bytes();assert a==b
+result={'schema_sha256':hashlib.sha256(a).hexdigest(),'acl_and_owner_sha256':hashlib.sha256(json.dumps(rows[0],sort_keys=True).encode()).hexdigest(),'schema_bytes':len(a),'acl_owner_entries':len(rows[0]),'exact_match':True,'fresh_test_db':'recreated from empty 0001 through 0009','main_data':'preserved','included':'function bodies, SECURITY DEFINER/search_path, triggers, RLS policies/flags, constraints/indexes/defaults, database/schema/relation/column/function owners and ACLs'}
+Path('.context/slice4-schema-comparison.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))

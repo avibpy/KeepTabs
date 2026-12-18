@@ -1,0 +1,57 @@
+{
+  "base": "5cb0407",
+  "snapshot": "uncommitted supplied inert text",
+  "input_sha256": "db891bdfa918996a359aeadc5e5d494ac7dda9650a7725ae866ffb45b04816e0",
+  "files": [
+    {
+      "path": "src/keeptabs/mcp/deadline.py",
+      "sha256": "45a2256788253dba3ffb476916046e581b273364676c0f3709ddf7dfb5dd4304"
+    },
+    {
+      "path": "src/keeptabs/mcp/tokens.py",
+      "sha256": "73475d274ce4ff275b0b051522f4419dadd71ba74474e3028794953c81b617ba"
+    },
+    {
+      "path": "src/keeptabs/mcp/gateway.py",
+      "sha256": "f1ee8cc092c092f0314a91adfe9c0985d6859a2f7e6da48982a452d566395a21"
+    },
+    {
+      "path": "src/keeptabs/records/service.py",
+      "sha256": "f2959f22469a9b779250ed6fb4e10b8156e21830b28827e8142dc8a8f4cd2bf7"
+    },
+    {
+      "path": "src/keeptabs/records/proposals.py",
+      "sha256": "41d673d2cfc1f8f44d4d1fd9402a1e7818bf4982b7448a6b127f6f97a67babd6"
+    },
+    {
+      "path": "tests/security/test_mcp_dns_deadline.py",
+      "sha256": "87cf0f1ca9bd5153345fe19c913dccce35d1934be3cc882494ed8f5ed7266ef7"
+    },
+    {
+      "path": "tests/security/test_alpha_receipt.py",
+      "sha256": "f98849056819854e3e1546672487c2ca402c5fc2b7d5d9f110a94a68d2b1b31f"
+    },
+    {
+      "path": "tests/security/test_personal_alpha_workflow.py",
+      "sha256": "40c7b785f95c0e6ff8046823b77dce1134da6aa73193b36163188623a1d86cef"
+    },
+    {
+      "path": "docs/alpha/workflows.md",
+      "sha256": "5e2a8d6e00c79550ee072e473e866b56e8fb146967bb700fd3411d2c6822fdb2"
+    },
+    {
+      "path": "docs/alpha/troubleshooting.md",
+      "sha256": "23afef8a0f3b44726c828e2631e0e844ccf55a172747e9f0f467cb771bf37b73"
+    },
+    {
+      "path": "docs/security/reviews/slice5-integration-review.md",
+      "sha256": "69b5f5725fbfdf459de508d728546e6b5a052a2ac50e3f5503463c24e6f50ad7"
+    }
+  ],
+  "reviewer": {
+    "client": "Claude Code 2.1.352",
+    "model": "claude-opus-5-5",
+    "tools": [],
+    "mcp_servers": []
+  }
+}

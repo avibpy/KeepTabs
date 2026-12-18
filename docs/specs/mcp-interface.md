@@ -1,7 +1,8 @@
 # External Agent (MCP) Interface
 
-Status: **Proposed — revision 3. No endpoint or supported-client integration exists.**
-Normative requirements below must be implemented and tested before shipping.
+Status: **Revision 3 contract, locally implemented in owner-authorized Slice 4.**
+Only pinned-client, isolated synthetic-data use has been verified; see
+[configuration and evidence](../slice4-mcp.md). Normative requirements remain binding.
 See [invariants](../security/invariants.md) and [architecture](../architecture.md).
 
 ## 1. Purpose and limits
@@ -78,16 +79,20 @@ and result sizes. Restrictions apply to derivatives as well as original records.
 
 ## 4. Proposed tool surface
 
-| Scope | Initial consent default | Illustrative tools | Effect |
+| Scope | Initial consent default | Tools | Effect |
 |---|---|---|---|
-| `memory:read` | Read only, if tenant enables MCP | `search_memory`, `get_memory` | Authorized records/snippets |
-| `sources:read` | Optional read | `get_source_record` | Authorized KeepTabs source record; no connector fetch |
-| `propose:memory` | Off | `propose_memory` | Store author-private, untrusted text |
+| `memory:read` | Read only, if tenant enables MCP | `list_records`, `get_record`, `search_records`, `get_summary` | Exact-version grants for this connection only |
+| `propose:memory` | Off; also requires read scope | `propose_record`, `propose_update` | Separate private untrusted proposals |
 
-These are schema-design candidates, not implemented tools. A private submission
-cannot set readers, trust, sensitivity overrides or an authoritative source ACL.
-Client citations are stored separately from server-observed dependencies.
-No `propose_action`, commitment automation, publish or approval tool is offered.
+No `sources:read` or connector/source-fetch tool is implemented. Unknown schema
+fields are rejected; private submissions accept plain-text title/description,
+never readers, identity, trust or source/ACL overrides. Update proposals require
+an exact currently granted target version and a complete replacement description.
+Browser acceptance is version checked and audited through the shared service;
+it creates no agent grant. Only an explicit browser grant for the resulting
+version and connection permits reading it. Browser acceptance proves a session,
+not human presence. Source records preserve the submitting connection and configured
+client, without executable identity attestation. No MCP acceptance endpoint exists.
 
 Externally claimed provenance is unverifiable. A read log verifies that a record
 was returned, not that a citation supports a claim or that all inputs are cited.
@@ -113,14 +118,16 @@ connection/query and reauthorize each page. Default result cap is approximately
 8k tokens per call, with bounded result count and request/response byte limits.
 No external link or submitted citation is automatically fetched.
 
-## 6. Compatibility acceptance — not yet run
+## 6. Compatibility acceptance — local evidence only
 
 Official docs describe remote HTTP OAuth and configured client IDs for
 [Claude Code](https://code.claude.com/docs/en/mcp) and
 [Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
-This is feasibility evidence only. Neither is claimed supported by KeepTabs.
+Actual Claude Code 2.1.351 (MCP 2026-07-28) and Codex 0.164.0
+(MCP 2025-06-18) have passed the synthetic handoff described in
+[Slice 4 evidence](../slice4-mcp.md). SDK tests additionally cover 2025-11-25.
 
-Before advertising a client/version, record its exact version/platform, configured
+For each additional client/version, record its exact version/platform, configured
 registration and callback behavior, protocol negotiation, requested/granted scopes,
 successful login/read/private submission, narrow-scope denial, refresh, logout,
 revocation on next call, expired-token denial and error/reconnection behavior.
@@ -128,8 +135,7 @@ Use synthetic data and dedicated test accounts. Do not record live tokens.
 
 Verify the fixed-registration flow with each actual client; if it fails, that
 client remains unsupported. Do not enable DCR/CIMD or weaken scope/audience checks
-just to make login pass. No live compatibility test can run against a nonexistent
-Phase 0 endpoint. Future acceptance IDs are RT-MCP-01…05 and RT-CLIENT-01 in
+just to make login pass. Acceptance IDs are RT-MCP-01…05 and RT-CLIENT-01 in
 [regression-testing.md](../security/regression-testing.md).
 
 Client hardening advice (separate profiles, limited unrelated tools, protected

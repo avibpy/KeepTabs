@@ -47,6 +47,9 @@ class Source(BaseModel):
     actor_id: UUID
     recorded_at: datetime
     trust: Literal["untrusted"]
+    proposal_id: UUID | None = None
+    connection_id: UUID | None = None
+    configured_client_id: str | None = None
 
 
 class Record(Organization):

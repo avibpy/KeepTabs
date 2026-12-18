@@ -1,0 +1,121 @@
+Resolved 84 packages in 3ms
+Checked 79 packages in 19ms
+All checks passed!
+106 files already formatted
+Success: no issues found in 57 source files
+
+added 28 packages, and audited 29 packages in 741ms
+
+8 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> keeptabs-web@0.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 19 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.53 kB │ gzip:  0.32 kB
+dist/assets/index-Bn2LFNa1.css   10.10 kB │ gzip:  2.97 kB
+dist/assets/index-RmZnZo8T.js   249.49 kB │ gzip: 76.74 kB
+
+✓ built in 134ms
+found 0 vulnerabilities
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/avanishbidar/conductor/workspaces/keeptabs/luxembourg
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.14.10, anyio-4.16.0
+collected 539 items / 1 deselected / 538 selected
+
+tests/security/test_auth_hardening.py ..............................     [  5%]
+tests/security/test_auth_revocation_race.py ..                           [  5%]
+tests/security/test_browser_auth.py .....................                [  9%]
+tests/security/test_inbox.py ........................................... [ 17%]
+.......                                                                  [ 19%]
+tests/security/test_inbox_concurrency.py ...........                     [ 21%]
+tests/security/test_mcp_browser.py ...                                   [ 21%]
+tests/security/test_mcp_concurrency.py .....                             [ 22%]
+tests/security/test_mcp_isolation.py ........                            [ 24%]
+tests/security/test_mcp_oidc.py ..                                       [ 24%]
+tests/security/test_mcp_proposals.py .........                           [ 26%]
+tests/security/test_mcp_protocol.py .................................... [ 32%]
+                                                                         [ 32%]
+tests/security/test_mcp_tokens.py ...................................... [ 39%]
+.................                                                        [ 43%]
+tests/security/test_mcp_transport.py ....                                [ 43%]
+tests/security/test_oidc_validation.py ................                  [ 46%]
+tests/security/test_organization.py .................................... [ 53%]
+.................................................                        [ 62%]
+tests/security/test_repository_hygiene.py .............................. [ 68%]
+......................                                                   [ 72%]
+tests/security/test_request_limits.py .                                  [ 72%]
+tests/security/test_session_audit.py ........                            [ 73%]
+tests/security/test_skip_guard.py ...............                        [ 76%]
+tests/security/test_workflow_hardening.py .............................. [ 82%]
+........................................................................ [ 95%]
+......                                                                   [ 96%]
+tests/security/test_workspace_isolation.py .................             [100%]
+
+================= 538 passed, 1 deselected in 62.48s (0:01:02) =================
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/avanishbidar/conductor/workspaces/keeptabs/luxembourg
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.14.10, anyio-4.16.0
+collected 539 items
+
+tests/security/test_auth_hardening.py ..............................     [  5%]
+tests/security/test_auth_revocation_race.py ..                           [  5%]
+tests/security/test_browser_auth.py .....................                [  9%]
+tests/security/test_inbox.py ........................................... [ 17%]
+.......                                                                  [ 19%]
+tests/security/test_inbox_concurrency.py ...........                     [ 21%]
+tests/security/test_mcp_browser.py ...                                   [ 21%]
+tests/security/test_mcp_concurrency.py .....                             [ 22%]
+tests/security/test_mcp_isolation.py ........                            [ 24%]
+tests/security/test_mcp_oidc.py ..                                       [ 24%]
+tests/security/test_mcp_proposals.py .........                           [ 26%]
+tests/security/test_mcp_protocol.py .................................... [ 32%]
+                                                                         [ 32%]
+tests/security/test_mcp_tokens.py ...................................... [ 39%]
+.................                                                        [ 43%]
+tests/security/test_mcp_transport.py ....                                [ 43%]
+tests/security/test_oidc_validation.py ................                  [ 46%]
+tests/security/test_organization.py .................................... [ 53%]
+.................................................                        [ 62%]
+tests/security/test_repository_hygiene.py .............................. [ 68%]
+......................                                                   [ 72%]
+tests/security/test_request_limits.py .                                  [ 72%]
+tests/security/test_session_audit.py ........                            [ 73%]
+tests/security/test_skip_guard.py ...............                        [ 76%]
+tests/security/test_workflow_hardening.py .............................. [ 82%]
+........................................................................ [ 95%]
+......                                                                   [ 96%]
+tests/security/test_workspace_isolation.py .................             [ 99%]
+tests/test_package.py .                                                  [100%]
+
+======================== 539 passed in 62.37s (0:01:02) ========================
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed .github/dependabot.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/ci.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/codeql.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/security.yml
+No findings to report. Good job!
+No known vulnerabilities found
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+6:49PM INF 36 commits scanned.
+6:49PM INF scanned ~15533448 bytes (15.53 MB) in 911ms
+6:49PM INF no leaks found

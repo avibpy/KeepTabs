@@ -1,0 +1,25 @@
+**Verdict: PASS WITH CONDITIONS**
+
+I found no local-synthetic blocker introduced by the R1 or R2 corrections. This is a static review of the supplied text only. I ran nothing, and test, browser, native-client and schema results are as you reported them.
+
+**R1: WebSocket pass-through is closed**
+- `MCPBoundary.__call__` sends `websocket.close` with code 1008 and returns before any path handling, database access or call into the SDK app. SDK bearer authentication is therefore unreachable for WebSocket scopes entering this boundary.
+- Other non-HTTP scopes, such as lifespan, still pass through unchanged.
+- The regression test is meaningful. It uses the configured host over `wss://`, covers `/mcp` and `/unknown`, and fails if introspection is called. Requiring 1008 also distinguishes this rejection from Starlette's default not-found close, which uses 1000.
+- WebSocket rejections skip the source limiter. That is acceptable because they do no database or introspection work.
+
+**R2: limiter outage mapping is closed**
+- `SQLAlchemyError` from the limiter, including connection, statement and pool-timeout failures, now returns a generic 503 before authentication. It fails closed and exposes no exception text.
+- A limiter denial still returns 429, and the downstream 429 and 503 handling is unchanged.
+- The regression test checks both the status and that the secret is absent. Before the fix, this exception was raised outside the existing handler, so the test exercises the corrected path.
+- **Optional hardening:** the test does not forbid introspection, so the "before auth" ordering is shown by the code rather than asserted. This is not blocking.
+
+**Conditions for local-synthetic closure**
+1. The serialized final full checks must finish green on this exact source. You describe them as still running, and the invalidated earlier run does not count.
+2. Record those results against a source digest or revision. The supplied JSON gives schema and ACL/owner hashes but no source identifier, so the source-bound part of the earlier request is still open.
+
+**Carried forward, not blocking here**
+- DNS resolver shutdown must be verified before using a hostname-based authorization server.
+- The R3 stale-grant race may return 404 instead of 409. As documented, it grants nothing.
+
+This verdict covers only the R1/R2 corrections and their regression tests. It is not human review, or approval for merge or for public or confidential deployment.
