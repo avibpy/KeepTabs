@@ -1,8 +1,9 @@
 # Security Invariants
 
-Status: **Revision 3 design contract. Product enforcement is not implemented.**
-Existing tests enforce repository controls only. Future tests below are acceptance
-requirements, not claims of implemented or tested product behavior.
+Status: **Revision 3 design contract; Slice 1 has a verified local subset.**
+See [slice1-verification.md](slice1-verification.md) for implemented browser/session/
+workspace controls and exact tests. The full future MVP mappings below remain
+acceptance requirements, not claims that MCP, records or information flow exist.
 
 ## INV-01 — Default deny
 

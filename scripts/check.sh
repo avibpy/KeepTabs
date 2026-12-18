@@ -7,6 +7,9 @@ uv sync --locked --all-groups
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
+npm ci --ignore-scripts --prefix web
+npm run build --prefix web
+npm audit --prefix web --audit-level=low
 uv run pytest -m security
 uv run pytest
 uv run --no-sync zizmor --offline .github/

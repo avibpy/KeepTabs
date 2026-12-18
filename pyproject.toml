@@ -6,7 +6,17 @@ readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
 # Runtime dependencies are added only via the process in docs/security/supply-chain.md.
-dependencies = []
+dependencies = [
+    "alembic==1.20.1",
+    "authlib==1.9.11",
+    "fastapi==0.168.0",
+    "httpx==0.29.0",
+    "joserfc==1.7.6",
+    "psycopg[binary]==3.3.10",
+    "pydantic==2.14.4",
+    "sqlalchemy==2.1.10",
+    "uvicorn==0.56.0",
+]
 
 [dependency-groups]
 # Exact pins. Upgrades arrive via Dependabot and pass CI before merge.

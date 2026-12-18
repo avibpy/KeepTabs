@@ -19,9 +19,12 @@ Read before making non-trivial changes:
 - `docs/security/` — security review, provider policies, supply chain, regression strategy
 - `GOVERNANCE.md` — maintainer and review policy
 
-Current phase: **Phase 0 (foundation)**. Do not implement product features unless
-the task explicitly says so. The revision 3 architecture is frozen. Phase 1 is
-blocked pending focused verification, GitHub enforcement and owner approval.
+Current phase: **Phase 1 (private personal workspace), owner-authorized 2026-12-14**.
+Phase 0 is closed; the owner accepted the enforcement evidence in PR #1 and the
+documented solo-maintainer push-protection bypass limitation, subject to reviewing
+bypass alerts. Follow `docs/phase1-plan.md`; the revision 3 architecture and all
+security invariants remain binding. Implementation is currently limited to Slice 1;
+record/task features require a new scoped task. MCP requires separate authorization.
 Do not introduce managed execution,
 provider keys, consequential approvals/dispatch, organization-wide ingestion,
 attachments, URL fetching, vectors or response caching for the MVP.

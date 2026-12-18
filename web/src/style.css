@@ -1,0 +1,36 @@
+:root { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #26352f; background: #f5f4ef; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+.shell { max-width: 1300px; padding: 38px 64px 25px; margin: auto; min-height: 100dvh; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 650; letter-spacing: -1px; }
+.mark { position: relative; display: inline-block; width: 27px; height: 30px; }
+.mark i { display: block; position: absolute; width: 19px; height: 24px; background: #d76448; border: 2px solid #f5f4ef; border-radius: 5px; }
+.mark i:nth-child(1) { left: 0; top: 6px; opacity: .5; }
+.mark i:nth-child(2) { left: 4px; top: 3px; opacity: .7; }
+.mark i:nth-child(3) { left: 8px; top: 0; }
+.private { padding: 9px 13px; border: 1px solid #d9ded4; border-radius: 100px; font-size: 12px; letter-spacing: .15px; color: #4b5e50; white-space: nowrap; }
+.private span { margin-right: 5px; }
+main { width: 100%; max-width: 580px; margin: 82px auto 70px; }
+.eyebrow { font-size: 10px; font-weight: 650; letter-spacing: 2.1px; color: #736f61; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(46px, 6vw, 76px); line-height: 1.04; font-weight: 400; letter-spacing: -3px; margin: 23px 0 22px; }
+.intro { font-size: 17px; line-height: 1.65; color: #677069; margin: 0 0 36px; }
+.card { display: grid; grid-template-columns: 35px 1fr; gap: 12px 15px; background: #fffefa; border: 1px solid #dfdfd5; border-radius: 13px; padding: 28px; box-shadow: 0 5px 18px #26352f04; }
+.card-icon { width: 35px; height: 35px; border-radius: 9px; background: #edf0e8; color: #486448; display: grid; place-items: center; font-size: 20px; }
+h2 { font-size: 16px; letter-spacing: -.2px; line-height: 1.4; margin: 1px 0 8px; font-weight: 600; }
+.card p { font-size: 13px; line-height: 1.65; color: #69716a; margin: 0; }
+.card > p, .card > button { grid-column: 1 / -1; }
+button { cursor: pointer; border: 1px solid #bd5038; color: #fffefa; background: #bd5038; font-family: inherit; font-size: 14px; font-weight: 550; padding: 14px 18px; border-radius: 7px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; transition: background .15s; }
+button:hover { background: #a64430; }
+button.secondary { color: #3f5145; background: #f3f5ee; border-color: #d4dacd; }
+button.secondary:hover { background: #e6ebdf; }
+button:disabled { opacity: .65; cursor: progress; }
+button:focus-visible, a:focus-visible { outline: 3px solid #6b835d; outline-offset: 4px; }
+.card .error { color: #a13e30; margin-top: 8px; }
+.footnote { display: flex; gap: 7px; align-items: center; font-size: 11px; color: #7b7e70; margin: 18px 0; }
+footer { display: flex; gap: 16px; justify-content: space-between; border-top: 1px solid #dedfd5; padding-top: 20px; margin-top: auto; font-size: 10px; color: #7b7e70; }
+footer span:last-child { letter-spacing: 1.5px; font-size: 9px; }
+@media (max-width: 600px) { .shell { padding: 25px 24px 22px; } main { margin: 65px auto 60px; } .private { font-size: 10px; padding: 8px 10px; } h1 { letter-spacing: -1.8px; } .card { padding: 22px; } .brand { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }

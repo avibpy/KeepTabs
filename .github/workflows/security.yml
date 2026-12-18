@@ -64,6 +64,9 @@ jobs:
           uv export --locked --all-groups --no-emit-project --format requirements.txt -o "$RUNNER_TEMP/requirements.txt"
           uv run --no-sync pip-audit --strict --require-hashes --disable-pip -r "$RUNNER_TEMP/requirements.txt"
 
+      - name: Audit locked browser and build dependencies
+        run: npm audit --prefix web --audit-level=low
+
   workflow-audit:
     name: Workflow audit (zizmor)
     runs-on: ubuntu-latest

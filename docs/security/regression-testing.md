@@ -1,6 +1,8 @@
 # Security Regression Testing Strategy
 
-Status: **Revision 3. Repository tests exist; product tests below are planned.**
+Status: **Revision 3 contract plus implemented Slice 1 tests.**
+[Slice 1 verification](slice1-verification.md) records real PostgreSQL/OIDC/browser
+coverage; the full MVP table below remains a requirements map.
 The normative requirements and complete future RT-* mapping are in
 [invariants.md](invariants.md). Passing repository tests does not prove product security.
 
@@ -56,7 +58,7 @@ full-suite and security-suite commands with the configured tests root.
 Neither guard can prove coverage if a PR rewrites collection hooks or deletes
 tests; those changes require review. Do not treat test counts as security proof.
 
-## 3. Product acceptance tests — none implemented
+## 3. Full MVP product acceptance map
 
 Use deterministic hostile clients/input, not model willingness to attack.
 Every relevant invariant test must fail against a deliberately broken product

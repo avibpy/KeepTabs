@@ -1,6 +1,6 @@
 # Governance
 
-## Maintainers and Phase 0 status
+## Maintainers and current phase
 
 | Maintainer | Role |
 |---|---|
@@ -9,11 +9,13 @@
 There is one maintainer. Their own changes have no independent human reviewer.
 AI review is useful additional evidence, not a substitute for that independence.
 
-Revision 2 (`207a96c`) received an independent FAIL; the verdict is accepted.
-The latest revision 3 PASS WITH CONDITIONS is accepted as the basis for targeted
-remediation; the restricted BYOA architecture is frozen. **Phase 1 remains blocked**
-until focused verification, effective repository enforcement and the owner's
-transition approval are recorded. Do not infer settings from workflow files.
+The owner formally closed Phase 0 and authorized Phase 1 on 2026-12-14, accepting
+the repository-enforcement evidence recorded in PR #1 and the documented
+push-protection bypass limitation for solo-maintainer development, subject to
+reviewing bypass alerts. The restricted revision 3 architecture remains frozen;
+see the [Phase 1 plan](docs/phase1-plan.md). This records owner acceptance, not a
+new independent verification of platform settings. Historical review/checklist
+records below and in `docs/security/` retain their original evidence scope.
 
 ## Phase A — proposed main protections
 

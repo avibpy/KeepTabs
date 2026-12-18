@@ -5,9 +5,12 @@ controls, data handling, providers, or dependencies — are recorded here.
 
 Revision 3 scope is accepted and frozen in
 [0001-revision-3-scope.md](0001-revision-3-scope.md), superseding inconsistent
-revision 2 decisions D1–D17. PASS WITH CONDITIONS is accepted for final remediation;
-Phase 0 exit still requires repository enforcement and owner approval.
+revision 2 decisions D1–D17. The owner closed Phase 0 and authorized Phase 1 on
+2026-12-14; see the [execution plan](../phase1-plan.md) for the acceptance record.
 New ADRs supersede or extend the accepted baseline.
+
+- [0002: Phase 1 browser authentication](0002-phase1-authentication.md) — Owner accepted;
+  Configured OIDC, reference Keycloak, Authlib and server-side sessions; Slice 1 implemented.
 
 ## Process
 

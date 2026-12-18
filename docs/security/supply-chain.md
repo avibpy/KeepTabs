@@ -2,6 +2,10 @@
 
 ## 1. Scope and principles
 
+Current Phase 1 additions are reviewed in [slice1-dependencies.md](slice1-dependencies.md).
+The owner closed Phase 0 and accepted PR #1 enforcement evidence on 2026-12-14;
+historical revision 3 acceptance statements below retain their original scope.
+
 Prefer the standard library and a small application. Revision 3 adds no runtime
 or provider dependency. Pins/hashes constrain which artifact runs; they do not
 prove it safe. CI tests cannot authenticate a PR that rewrites those tests.
