@@ -1,6 +1,5 @@
-"""One-origin private browser application. No product content API in Slice 1."""
+"""One-origin private browser application with server-authorized record operations."""
 
-import hashlib
 import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -21,17 +20,17 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from keeptabs.auth.browser import SESSION_COOKIE as SESSION_COOKIE
+from keeptabs.auth.browser import digest as digest
+from keeptabs.auth.browser import require_origin
+from keeptabs.auth.limits import RequestLimits
 from keeptabs.auth.oidc import OIDC, AuthenticationFailed
 from keeptabs.config import Settings, load_settings
 from keeptabs.db.store import authenticate, create_db, validate_runtime_role, workspace
+from keeptabs.records.routes import install_records
 
-SESSION_COOKIE = "__Host-keeptabs-session"
 LOGIN_COOKIE = "__Host-keeptabs-login"
 PREFLIGHT_COOKIE = "__Host-keeptabs-preflight"
-
-
-def digest(value: str) -> str:
-    return hashlib.sha256(value.encode()).hexdigest()
 
 
 def cookie(response: Response, name: str, value: str, lifetime: int) -> None:
@@ -105,13 +104,6 @@ def current_user(engine: Engine, token: str, *, touch: bool, request_id: UUID | 
         )
 
 
-def require_origin(request: Request, settings: Settings) -> None:
-    if request.headers.get("origin") != settings.app_origin:
-        raise HTTPException(403, "Request denied")
-    if request.headers.get("sec-fetch-site") not in (None, "same-origin"):
-        raise HTTPException(403, "Request denied")
-
-
 async def empty_input(request: Request) -> None:
     if request.query_params or await request.body() not in (b"", b"{}"):
         raise HTTPException(422, "Invalid request")
@@ -144,7 +136,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             length = int(request.headers.get("content-length", "0"))
         except ValueError:
             return JSONResponse({"detail": "Invalid request"}, status_code=400)
-        if length < 0 or length > 1024 or request.headers.get("transfer-encoding"):
+        limit = 65536 if request.url.path.startswith("/api/records") else 1024
+        if length < 0 or length > limit or request.headers.get("transfer-encoding"):
             return JSONResponse({"detail": "Invalid request"}, status_code=413)
         if request.method in {"GET", "HEAD"} and length:
             return JSONResponse({"detail": "Invalid request"}, status_code=422)
@@ -152,6 +145,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return JSONResponse({"detail": "HTTPS required"}, status_code=400)
         try:
             return await call_next(request)
+        except RecursionError:
+            return JSONResponse({"detail": "Invalid request"}, status_code=422)
         except SQLAlchemyError:
             return JSONResponse({"detail": "Temporarily unavailable"}, status_code=503)
 
@@ -328,6 +323,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         clear_cookie(response, SESSION_COOKIE)
         return response
 
+    install_records(app, engine, configuration)
+
     @app.get("/")
     def index() -> FileResponse:
         return FileResponse(configuration.web_dist / "index.html")
@@ -336,5 +333,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.mount(
             "/assets", StaticFiles(directory=configuration.web_dist / "assets"), name="assets"
         )
+    app.add_middleware(RequestLimits)
     app.add_middleware(SecurityHeaders)
     return app

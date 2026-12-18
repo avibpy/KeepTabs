@@ -86,3 +86,29 @@ Compose pins its locally generated image ID. Keycloak 26.8.3 is pinned by digest
 [verification record](security/slice1-verification.md) for known container advisory
 findings, scanner limits and controls still specified rather than implemented.
 No GitHub settings, merge, public deployment or production recovery is performed.
+
+## Durable Inbox
+
+Sign in, enter a plain-text title and description, then **Add to inbox**. Select a
+record to edit, archive, view immutable saved versions or permanently delete it.
+Archived records are read-only. Stale edits/deletions return a conflict; reload the
+latest version explicitly. Drafts stay only in the current tab's memory. If sign-in
+expires or rotates in another tab, refresh the session through the offered flow;
+switching accounts clears the previous account's editor. No automatic mutation retry.
+
+`GET/POST /api/records` and the per-record `GET/PUT/DELETE`, `/archive`, `/versions`
+and `/versions/{version}` routes are authenticated. Mutations require JSON,
+exact same-origin and CSRF, with `expected_version` for existing records. List
+pages have at most 50 summaries; history pages at most 50 version references.
+Unknown identity, ownership, trust and channel fields are rejected.
+
+Permanent deletion removes every live content version in one audited transaction.
+The retained tombstone/audit contain IDs, version numbers, field names and times,
+never titles/descriptions. This is SQL payload deletion, not guaranteed erasure
+from PostgreSQL dead tuples, WAL, backups or storage media. No backup/restore
+retention or cryptographic erasure claim is made for this local environment.
+
+For a database restart, restart the reference IdP as well so its JDBC pool does
+not retain stale connections; `scripts/local.sh stop` then `setup-ci` starts both
+against the preserved volume. An IdP reconnect error fails sign-in closed; retry
+only after the reference services are ready. [Verification and operating limits](security/slice2-verification.md).

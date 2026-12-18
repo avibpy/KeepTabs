@@ -117,6 +117,14 @@ def accounts(
                 text("DELETE FROM auth.sessions WHERE user_id = :id"), {"id": account.user_id}
             )
             connection.execute(
+                text("DELETE FROM public.record_versions WHERE tenant_id = :id"),
+                {"id": account.tenant_id},
+            )
+            connection.execute(
+                text("DELETE FROM public.records WHERE tenant_id = :id"),
+                {"id": account.tenant_id},
+            )
+            connection.execute(
                 text("DELETE FROM public.audit_events WHERE tenant_id = :id"),
                 {"id": account.tenant_id},
             )

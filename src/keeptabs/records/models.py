@@ -1,0 +1,76 @@
+"""Shared record validation and inert response models."""
+
+import re
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
+
+SECRET = re.compile(
+    r"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY(?: BLOCK)?-----"
+    r"|AKIA[A-Z0-9]{16}"
+)
+
+
+class Content(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=10000)
+
+    @field_validator("title")
+    @classmethod
+    def title_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value or any(ord(c) < 32 for c in value):
+            raise ValueError("Invalid plain-text title")
+        return value
+
+    @field_validator("title", "description")
+    @classmethod
+    def inert_bounded_text(cls, value: str) -> str:
+        if any(ord(c) < 32 and c not in "\n\r\t" for c in value):
+            raise ValueError("Invalid text")
+        if len(value.encode()) > 24000 or SECRET.search(value):
+            raise ValueError("Text rejected")
+        return value
+
+
+class ExpectedVersion(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    expected_version: StrictInt = Field(ge=1, le=2147483647)
+
+
+class Edit(Content, ExpectedVersion):
+    pass
+
+
+class Record(BaseModel):
+    id: UUID
+    version: int
+    version_id: UUID
+    title: str
+    description: str
+    archived: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class Summary(BaseModel):
+    id: UUID
+    version: int
+    title: str
+    archived: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class Page(BaseModel):
+    records: list[Summary]
+    next_cursor: UUID | None
+
+
+class Revision(BaseModel):
+    version: int
+    version_id: UUID
+    archived: bool
+    created_at: datetime

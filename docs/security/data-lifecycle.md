@@ -1,16 +1,18 @@
 # Private data and deletion contract
 
-Status: **Specified for record slices; no record storage/deletion API in Slice 1.**
+Status: **Implemented and locally verified for Durable Inbox (Slice 2).**
+See [evidence and residual limits](slice2-verification.md). Later record capabilities remain specified.
 
-Normal editing will append an immutable record version and atomically update its
+Normal editing appends an immutable record version and atomically update its
 current-version pointer and metadata audit. Immutability is an editing guarantee,
 not a prohibition on authorized permanent erasure.
 
 Permanent deletion requires the currently authorized owning principal, tenant and
 exact record/version; possession of an ID is insufficient. In one transaction,
-remove every content-bearing historical version, current content, tags, search
-material and dependent content that cannot remain authorized, and retain only a
-content-free tombstone and audit event. There is no sharing or derivation in the
+remove every content-bearing historical version and current content, retaining
+only a content-free tombstone and audit event. Tags, search material and derived
+content do not exist in this slice; future implementations must extend the same
+erasure/invalidation contract before those capabilities are authorized. There is no sharing or derivation in the
 current slice. Any future dependency feature must invalidate descendants before
 its next authorization decision; deletion cannot silently leave derived copies.
 
@@ -21,7 +23,7 @@ copy erased contents into audit, logs, exception messages or a retention table.
 
 An application-level purge is not immediate physical media erasure: PostgreSQL
 MVCC, WAL, snapshots and backups can retain bytes. No managed backups are created
-by Slice 1. Before confidential production use, define bounded backup/WAL
+by Slices 1 or 2. Before confidential production use, define bounded backup/WAL
 retention and a restore procedure that reapplies deletion tombstones before
 access. Do not promise erasure from operator-controlled copies or third parties.
 No soft-delete-only implementation can claim this permanent-deletion contract.

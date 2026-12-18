@@ -1,0 +1,50 @@
+{
+  "cwd": "/private/var/folders/x5/sxjvhpwn0yx84lmrnffkrgn00000gn/T/keeptabs-static-review-4gpn5pbu",
+  "tools": [],
+  "mcp_servers": [],
+  "model": "claude-opus-5-5",
+  "permissionMode": "default",
+  "plugins": [
+    {
+      "name": "cc-plugin-sec-default",
+      "path": "builtin",
+      "source": "cc-plugin-sec-default@builtin"
+    },
+    {
+      "name": "cc-plugin-agents-md",
+      "path": "builtin",
+      "source": "cc-plugin-agents-md@builtin"
+    },
+    {
+      "name": "cc-plugin-telemetry",
+      "path": "builtin",
+      "source": "cc-plugin-telemetry@builtin"
+    },
+    {
+      "name": "cc-plugin-privacy",
+      "path": "builtin",
+      "source": "cc-plugin-privacy@builtin"
+    },
+    {
+      "name": "cc-plugin-plugin-authoring",
+      "path": "builtin",
+      "source": "cc-plugin-plugin-authoring@builtin"
+    },
+    {
+      "name": "cc-plugin-flag-gate",
+      "path": "builtin",
+      "source": "cc-plugin-flag-gate@builtin"
+    },
+    {
+      "name": "cc-plugin-flag",
+      "path": "builtin",
+      "source": "cc-plugin-flag@builtin"
+    },
+    {
+      "name": "cc-plugin-verbs",
+      "path": "builtin",
+      "source": "cc-plugin-verbs@builtin"
+    }
+  ],
+  "claude_code_version": "2.1.351"
+}

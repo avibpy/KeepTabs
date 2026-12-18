@@ -18,6 +18,7 @@ class Principal:
 def create_db(settings: Settings) -> Engine:
     return create_engine(
         settings.database_url.get_secret_value(),
+        isolation_level="READ COMMITTED",
         pool_pre_ping=True,
         pool_size=5,
         max_overflow=5,
@@ -75,11 +76,17 @@ def validate_runtime_role(engine: Engine) -> None:
                 "WHERE rolname = current_user"
             )
         ).scalar_one()
-        owner = connection.execute(
-            text(
-                "SELECT pg_get_userbyid(relowner) = current_user FROM pg_class "
-                "WHERE oid = 'public.workspaces'::regclass"
+        tables = (
+            connection.execute(
+                text(
+                    "SELECT pg_get_userbyid(relowner) <> current_user AND relrowsecurity "
+                    "AND relforcerowsecurity FROM pg_class WHERE oid IN "
+                    "('public.workspaces'::regclass,'public.audit_events'::regclass,"
+                    "'public.records'::regclass,'public.record_versions'::regclass)"
+                )
             )
-        ).scalar_one()
-        if not role or owner:
-            raise RuntimeError("Application requires the restricted non-owner runtime role")
+            .scalars()
+            .all()
+        )
+        if not role or len(tables) != 4 or not all(tables):
+            raise RuntimeError("Application requires the restricted non-owner runtime role and RLS")

@@ -1,0 +1,24 @@
+**Verdict: PASS.** I found no remaining blockers in the scoped corrections. This is a static review only: I did not run any tests, and nothing here confirms they pass.
+
+**N1, NULL expected version: resolved**
+- `head.current_version IS DISTINCT FROM expected` returns `conflict` for NULL before any delete or update. Non-NULL behaviour is unchanged.
+- The regression test calls `auth.purge_record(:id,NULL)` directly under the runtime role, then checks that the record survives intact.
+
+**N2, listing omission: resolved**
+- **Recheck:** The locking query now reads only `records`, so a recheck after a concurrent edit no longer depends on a stale version join.
+- **Second statement:** Under READ COMMITTED it takes a fresh snapshot and sees the committed version. The held `FOR SHARE` locks block further edits, archives or purges until the transaction ends.
+- **Scoping:** Tenant, owner and deletion predicates are in both statements. The archived, cursor and limit filters apply when the IDs are selected, and the locks keep those results valid.
+- **Pagination:** The `limit + 1` logic, ordering and empty-page handling are preserved.
+- **Assumption:** This relies on PostgreSQL's default READ COMMITTED isolation. `create_db` was not included, so I could not confirm there is no override.
+
+**Tests**
+- The edit/edit case should produce a real row-lock wait, one winner and one conflict, with matching version and audit counts.
+- The history/purge and list/purge cases hold the head lock through final authorization and observe the purge waiting.
+- The tighter `P0001` assertions are consistent with the deferred trigger's exceptions.
+
+**Non-blocking notes**
+1. **The original N2 race has no direct regression test.** List/purge starts with the listing already holding the lock, so the old joined query would probably pass it too. Add a case where an edit holds the row lock, the listing waits, the edit commits, and the listing returns the record at version 2 with its new title.
+2. **The secret-pattern implementation was not supplied.** The encrypted, PGP and AKIA tests assert sensible outcomes (422 with no echo), but I can't confirm from this material that `records/models.py` matches those patterns.
+3. **Migration 0003 was edited in place.** That is fine for disposable local databases, but any database that already applied it needs a rebuild or a follow-up migration to get the N1 fix.
+
+The recursive-JSON test remains strict at 422. That is acceptable as a check pinned to the chosen versions.

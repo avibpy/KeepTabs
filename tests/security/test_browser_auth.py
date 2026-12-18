@@ -248,7 +248,8 @@ def test_login_csrf_and_unknown_fields_denied(client: TestClient, settings: Sett
 
 
 def test_no_admin_mcp_or_task_routes(client: TestClient) -> None:
-    for route in ("/api/records", "/mcp", "/api/admin", "/api/users", "/openapi.json"):
+    assert client.get("/api/records").status_code == 401
+    for route in ("/mcp", "/api/admin", "/api/users", "/openapi.json"):
         assert client.get(route).status_code == 404
 
 
