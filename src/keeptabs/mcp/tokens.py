@@ -14,6 +14,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, ValidationError
 
 from keeptabs.config import Settings
+from keeptabs.mcp.deadline import EXCHANGES, AuthenticationBusy, run_async_exchange
 from keeptabs.records.authorization import AccessDenied
 
 INTROSPECTION_DEADLINE_SECONDS = 5.0
@@ -96,8 +97,18 @@ class Introspector:
         ):
             raise AccessDenied
         try:
-            return asyncio.run(self._verify(token))
-        except (httpx.HTTPError, ValueError, RecursionError, UnicodeError, TimeoutError):
+            return EXCHANGES.run(
+                lambda: run_async_exchange(lambda: self._verify(token)),
+                INTROSPECTION_DEADLINE_SECONDS,
+            )
+        except (
+            httpx.HTTPError,
+            ValueError,
+            RecursionError,
+            UnicodeError,
+            TimeoutError,
+            AuthenticationBusy,
+        ):
             raise AccessDenied from None
 
     async def _verify(self, token: str) -> TokenIdentity:

@@ -34,6 +34,10 @@ audit anchoring are deferred.
 - [Security tests](docs/security/regression-testing.md) · [Safe independent review](docs/security/independent-review.md)
 - [Contributing](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Security reporting](SECURITY.md)
 
+See [Personal alpha installation](docs/alpha/quickstart.md),
+[standard workflows](docs/alpha/workflows.md) and
+[revocation/troubleshooting](docs/alpha/troubleshooting.md).
+
 ## Development
 
 Requires Python 3.12+, uv, Docker Compose, Node >=22.12, npm and OpenSSL.

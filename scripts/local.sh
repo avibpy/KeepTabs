@@ -6,6 +6,7 @@ compose=(docker compose --env-file .context/local/compose.env -f local/compose.y
 case "${1:-}" in
   setup|setup-ci)
     uv sync --locked --all-groups --no-build
+    uv run --no-sync python local/readiness.py
     npm ci --ignore-scripts --prefix web
     npm run build --prefix web
     uv run --no-sync python local/configure.py
@@ -49,6 +50,7 @@ EXT
     echo 'Local environment ready. Run scripts/local.sh run.'
     ;;
   setup-mcp)
+    uv run --no-sync python local/readiness.py
     uv run --no-sync python local/mcp_configure.py
     uv run --no-sync python local/database.py
     # Offline realm import is limited to the generated synthetic reference realm.
@@ -60,16 +62,27 @@ EXT
     uv run --no-sync python local/wait.py
     ;;
   run)
+    uv run --no-sync python local/readiness.py
     port="$(uv run --no-sync python -c 'import json; print(json.load(open(".context/local/operator.json"))["app_port"])')"
     exec uv run --no-sync uvicorn keeptabs.app:create_app --factory --app-dir src \
       --host 127.0.0.1 --port "$port" --no-proxy-headers --no-access-log \
       --ssl-keyfile .context/local/tls/server.key --ssl-certfile .context/local/tls/server.crt
     ;;
+  client-config)
+    shift
+    exec env PYTHONPATH=src uv run --no-sync python -m keeptabs.client_setup "$@"
+    ;;
+  doctor)
+    exec uv run --no-sync python local/readiness.py --describe
+    ;;
+  help|-h|--help)
+    echo "Usage: scripts/local.sh setup|setup-ci|setup-mcp|run|stop|doctor|client-config CLIENT [--proposals]"
+    ;;
   stop)
     "${compose[@]}" stop
     ;;
   *)
-    echo 'Usage: scripts/local.sh setup|setup-ci|setup-mcp|run|stop' >&2
+    echo 'Usage: scripts/local.sh setup|setup-ci|setup-mcp|run|stop|doctor|client-config CLIENT [--proposals]' >&2
     exit 2
     ;;
 esac

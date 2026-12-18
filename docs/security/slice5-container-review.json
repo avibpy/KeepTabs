@@ -1,0 +1,43 @@
+{
+  "reviewed": "2026-12-18",
+  "selected_image": "quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222",
+  "upstream_tag_resolves_to_same_digest": true,
+  "scanner": "Trivy, vulnerability database refreshed for this scan",
+  "scan_sha256": "33bc25aa850e42e3307826ebb49a2eeda207eadabb4e11c3401082ce4fad9eff",
+  "high_critical_findings": [
+    {
+      "VulnerabilityID": "CVE-2026-91403",
+      "PkgName": "java-21-openjdk-headless",
+      "InstalledVersion": "1:21.0.13.1.2-1.2.el9",
+      "FixedVersion": null,
+      "Severity": "HIGH",
+      "Status": "will_not_fix",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-91403"
+    }
+  ],
+  "exception": {
+    "active": true,
+    "cve": "CVE-2026-91403",
+    "owner": "@avibpy",
+    "expires": "2026-12-31",
+    "expires_semantics": "valid through 2026-12-31 UTC; no extension",
+    "scope": "loopback listeners, synthetic data only; no confidential/public use"
+  },
+  "decision": "Retain the existing exception without extension. No newer reviewed upstream digest is available today. A will_not_fix scanner status is not acceptance or proof of safety. Review the successor CA-store fixes, not only the original Java CVE.",
+  "vendor_reassessment": {
+    "original_fix": "Intermediate-only blocking was insufficient according to Red Hat.",
+    "related_cves": [
+      "CVE-2026-114406",
+      "CVE-2026-114820"
+    ],
+    "required_before_retiring_exception": "A reviewed immutable image with vendor CA-store/root removal correction, fresh scan and trust-store verification; do not suppress the finding or replace packages from unreviewed sources.",
+    "sources": [
+      "https://access.redhat.com/security/cve/cve-2026-91403",
+      "https://access.redhat.com/security/vulnerabilities/RHSB-2026-012",
+      "https://access.redhat.com/security/cve/cve-2026-114820",
+      "https://www.keycloak.org/downloads"
+    ]
+  },
+  "exposure": "Closed reference realm has no outbound HTTPS federation/connectors. This limits exposure but does not prove unreachability. Python hostname-based MCP introspection uses Python TLS, not this Java trust store.",
+  "operating_action": "Local startup commands refuse after expiry. Stop already-running reference services by expiry; the CLI check is not an emergency shutdown controller."
+}

@@ -65,10 +65,36 @@ def main() -> None:
             user = connection.execute(
                 text(
                     "SELECT id,workspace_id FROM auth.users WHERE issuer=:i AND subject=:s "
-                    "AND active"
+                    "AND active FOR SHARE"
                 ),
                 {"i": args.issuer, "s": args.subject},
-            ).one()
+            ).one_or_none()
+            if user is None:
+                parser.exit(2, "Active enrolled identity not found.\n")
+            connection.execute(
+                text(
+                    "SELECT set_config('keeptabs.tenant_id',:t,true), "
+                    "set_config('keeptabs.user_id',:u,true)"
+                ),
+                {"t": str(user[1]), "u": str(user[0])},
+            )
+            # Provisioning stays in authenticated login; policy setup must not
+            # create a second workspace-provisioning path or expose a raw FK error.
+            if (
+                connection.execute(
+                    text(
+                        "SELECT id FROM public.workspaces WHERE id=:t AND owner_id=:u "
+                        "AND active FOR SHARE"
+                    ),
+                    {"t": user[1], "u": user[0]},
+                ).one_or_none()
+                is None
+            ):
+                parser.exit(
+                    2,
+                    "Sign in once to provision an active private workspace "
+                    "before setting MCP policy.\n",
+                )
             connection.execute(
                 text(
                     "INSERT INTO auth.mcp_policies(tenant_id,enabled,allow_proposals) "

@@ -145,3 +145,14 @@ no external AS deployment or confidential-data readiness is claimed here.
 
 A grant racing a concurrent edit can return generic not-found instead of stale
 conflict; it creates no grant. Refresh the browser panel before retrying.
+
+## Slice 5 readiness follow-up
+
+The historical DNS residual above is closed at the caller/transaction boundary
+by a separate wall-clock deadline and four-slot authentication I/O budget; late
+resolver results cannot commit or disclose data. OS cleanup can still delay process
+shutdown. See the [Personal Alpha report](alpha/readiness.md) for fault-injection evidence and retained
+operating limits. `scripts/local.sh client-config claude|codex [--proposals]` now
+prints exact public setup using this checkout’s registered ports; it executes no
+agent and grants no permissions. The Java exception is unchanged and local
+startup checks its December 31 expiry.

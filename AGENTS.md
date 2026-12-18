@@ -27,6 +27,10 @@ security invariants remain binding. Slices 1–3 are accepted for isolated local
 development with synthetic data; standalone task-management additions are frozen.
 Slice 4 (BYOA MCP) is owner-authorized: six narrow tools, separate private
 proposals with browser acceptance, and explicit exact-version/connection grants.
+Slice 4 is provisionally accepted as the original BYOA proof of concept.
+Slice 5 (Personal Alpha Readiness) is owner-authorized: freeze new features;
+close security/installation/workflow gaps, measure daily-use friction and prepare
+the existing four-PR stack without publication. No additional infrastructure.
 No MCP approval or unrestricted authoritative writes. Keep review boundaries
 separate and do not push/open remote PRs/merge without owner authorization.
 Preserve the Java CVE exception expiry of 2026-12-31 and local/synthetic restrictions.

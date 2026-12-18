@@ -171,9 +171,7 @@ class Gateway:
     ) -> dict[str, Any]:
         result: dict[str, Any]
         observations: list[tuple[UUID, int]] = []
-        action = Action.READ
         if isinstance(value, ProposeRecord):
-            action = Action.PROPOSE
             content = value.content()
             proposal = self.proposals.submit(
                 authority,
@@ -183,7 +181,10 @@ class Gateway:
                 target=value.record_id if isinstance(value, ProposeUpdate) else None,
                 version=value.expected_version if isinstance(value, ProposeUpdate) else None,
             )
-            result = {
+            # Submit reauthorizes and audits before its atomic commit. A second
+            # delivery transaction could fail after commit and hide this receipt,
+            # encouraging duplicate intake. No record content is disclosed here.
+            return {
                 "kind": "proposal_receipt",
                 "proposal_id": str(proposal.id),
                 "authoritative": False,
@@ -298,7 +299,10 @@ class Gateway:
             raise InvalidRecord
         # The response is already prepared. Lock/recheck every disclosed version,
         # then append content-free delivery metadata and reauthorize the credential.
-        with self.records.transaction(authority, action, request_id) as (connection, principal):
+        with self.records.transaction(authority, Action.READ, request_id) as (
+            connection,
+            principal,
+        ):
             for identifier, version in sorted(observations):
                 current = self.records.snapshot(connection, principal, identifier, lock=True)
                 if current.version != version:

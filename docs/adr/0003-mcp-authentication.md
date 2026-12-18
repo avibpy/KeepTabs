@@ -58,3 +58,11 @@ the async timeout with a hostname endpoint. The verified IP-literal reference
 avoids DNS. External hostname-based AS profiles require bounded resolver-cleanup
 verification before use; the five-second claim is verified only for the reference
 profile. Failure remains closed, but availability is not universal.
+
+Slice 5 closes that per-exchange DNS residual using a bounded four-slot standard-
+library I/O executor and an independent caller deadline. Slots remain occupied
+until real cleanup completes; saturation denies without queuing more work, late
+results are discarded, and the request/PG transaction never joins resolver cleanup.
+No positive authorization cache, new authentication protocol or dependency is added.
+An OS resolver remains uninterruptible and can delay process shutdown; this is
+separate from the verified caller/transaction deadline.
