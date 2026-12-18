@@ -1,5 +1,9 @@
 # Personal Alpha Readiness — 2026-12-18
 
+Historical acceptance snapshot at `674c2b6`, before owner-authorized publication.
+See [publication verification](publication-verification.md) for current PRs,
+subsequent security findings, operational evidence and outstanding conditions.
+
 **Ready for a bounded local trial with synthetic data, through the existing Java
 exception only.** No confidential-data/public-deployment readiness, publication,
 human security sign-off or merge approval is claimed. New feature development

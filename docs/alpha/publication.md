@@ -1,39 +1,35 @@
-# Four-PR publication preparation
+# Four-PR publication history
 
-Publication is **not authorized**. This procedure prepares local artifacts only;
-no push, remote PR, merge, tag or repository-setting change is performed.
+The owner authorized publication after accepting Slice5. The stack is open; **no
+PR is merged**. Public deployment, real-data use, repository-setting changes and
+merging remain unauthorized. [Actual verification and readiness checklist](publication-verification.md).
 
-| Order | Head | Review base | Boundary |
-|---|---|---|---|
-|1|`keeptabs/slice-1` (`115feae`)|`main`| Foundation, OIDC, sessions, private workspace |
-|2|`keeptabs/slice-2` (`4cf21a7`)|`keeptabs/slice-1`| Durable private inbox |
-|3|`keeptabs/slice-3` (`5cfb16b`)|`keeptabs/slice-2`| Record organization |
-|4|`keeptabs/slice-4` (contains `5cb0407`)|`keeptabs/slice-3`| BYOA MCP plus alpha closure/setup/evidence |
+| Order | Original reviewed anchor | Published PR / base |
+|---|---|---|
+|1|`115feae`|[8](https://github.com/avibpy/KeepTabs/pull/8) → `main`|
+|2|`4cf21a7`|[9](https://github.com/avibpy/KeepTabs/pull/9) → `keeptabs/slice-1`|
+|3|`5cfb16b`|[10](https://github.com/avibpy/KeepTabs/pull/10) → `keeptabs/slice-2`|
+|4|`5cb0407`, readiness `674c2b6`|[11](https://github.com/avibpy/KeepTabs/pull/11) → `keeptabs/slice-3`|
 
-Readiness follows Slice4; it does not squash/rewrite or move the lower three
-accepted boundaries. The current Conductor branch name is preserved. Draft
-[PR bodies](../pull-requests/) describe each slice against its own dependency.
+The initial offline `.context/publication/` bundle/manifest remain an immutable
+pre-publication snapshot. All hashes were verified before pushing. Subsequent
+CodeQL verification required the one-line synthetic TLS-floor fix `eb32233` in
+Slice1, propagated by normal local merge commits through Slices2–4. Every original
+reviewed anchor remains in history; no force push, squash or history rewrite was
+performed. The final branch checked out in Conductor is `keeptabs/slice-4`.
 
-After committing the reviewed source and fast-forwarding the local Slice4 ref:
+`prepare_pr_stack.py` intentionally retains its original exact-anchor guards. It
+is a historical preparation helper and refuses the updated lower heads; do not
+weaken those guards to regenerate a misleading original snapshot. Current PR
+checks/heads and the separately verified publication-run manifest/bundle record
+post-publication fixes. The fourth PR additionally contains the requested
+operational evidence/runbooks; this adds no application feature.
 
-```sh
-uv run --no-sync python scripts/prepare_pr_stack.py
-```
+Before any owner-authorized landing, require current execution and native CodeQL
+results and preserve the review boundaries. The existing ruleset protects main;
+stacked feature bases do not acquire main's enforcement automatically. Retarget
+and reverify each dependent PR as its base lands. No PR may be merged merely
+because it is green or because publication was authorized.
 
-The helper requires a clean working tree, asserts lower commit identities and
-ancestry, and writes `.context/publication/`: four binary diffs, four PR bodies,
-manifest with exact commits/hashes, a verified full-history Git bundle, and
-`owner-publication-commands.txt`. It runs no network mutation. The bundle supports
-an offline checkout using the quickstart. It contains committed source only,
-never `.context/` credentials or measurements' raw native traces.
-
-Before owner-authorized publication, compare remote main with the manifest base;
-if it moved, review the impact rather than silently changing accepted boundaries.
-Once the owner explicitly authorizes publication, use the prepared commands in
-order and require normal remote CI, security enforcement and human review for
-each PR. Publication authorization does not authorize merging. Retarget dependent
-PRs deliberately as their bases land; do not flatten the review boundaries.
-Conductor should display the top PR's branch after any future remote PR creation.
-
-The Java exception and local/synthetic restrictions apply to the entire stack.
-No bundle, PR title or green local check lifts them.
+The unchanged Java exception and loopback/synthetic restrictions apply to the
+entire stack. A bundle, PR or local check does not lift them.

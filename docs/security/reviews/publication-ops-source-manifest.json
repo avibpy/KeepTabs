@@ -1,0 +1,55 @@
+{
+  "source_base": "06aab65454bf72147dadc889ae8e665f14b64c369e070758540ea48741646c92",
+  "docs_snapshot": "uncommitted supplied text",
+  "input_sha256": "7e8d96a9fda6748b42ef9354736a281a97fa8c429ebef31cc669c1909f21e8a9",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "ccc3c5ba5fa6d232271f3abe03aa61a628ad19c87c3db60ac967bb3501011c78"
+    },
+    {
+      "path": "docs/alpha/backup-and-upgrades.md",
+      "sha256": "bcac9682636ff8f5f00e73a91f9fd704314a855fde983a2a3ca067a7cf20e005"
+    },
+    {
+      "path": "docs/alpha/personal-data-conditions.md",
+      "sha256": "782df9030557263c016539a27a7a6d7fcf86eec4756cba2ee88c3736cf7576de"
+    },
+    {
+      "path": "docs/alpha/publication-verification.md",
+      "sha256": "5cba120e754e985048d4bccbc68eec47871657173a89fb00cd6e23ccc62bee11"
+    },
+    {
+      "path": "docs/alpha/publication.md",
+      "sha256": "7c8a679ea0ef402ffefabe1aa60bc58516ae0d189eb37ecec8045a1dde942b7f"
+    },
+    {
+      "path": "src/keeptabs/records/proposals.py",
+      "sha256": "41d673d2cfc1f8f44d4d1fd9402a1e7818bf4982b7448a6b127f6f97a67babd6"
+    },
+    {
+      "path": "src/keeptabs/records/authorization.py",
+      "sha256": "99a99689986711cba9cadf28047d6caa5f2ecd43e02200aa1d21afddaeb2fda9"
+    },
+    {
+      "path": "migrations/versions/0005_mcp.sql",
+      "sha256": "c107468cef290e61cd4ab25bf0a0958a0e344358986b0b237cf735f5a2845861"
+    },
+    {
+      "path": "migrations/versions/0007_proposal_acceptance.sql",
+      "sha256": "5f19d4cbe8ddeca5981e4a244af2846e780915379b140a63e35b166f12b6ae92"
+    }
+  ],
+  "inert_verification_harness_hashes": {
+    "restore-rehearsal.py": "3ecb64d6d31fc878a9759e42ff615e5d58d91d9829b1767e7cb0138364bdb960",
+    "upgrade-rehearsal.py": "87877b1177a210c385fb3308b3b517861a229389185996f60442ea84a41f7109",
+    "upgrade-phase.py": "9a10ef3a3d23c59b170c98d4bc6dd48eec4c8bf8e43108a18ce4b300095ff3fc",
+    "idp-restore-revocation.py": "3ea0074a567a3798abdb1e31874bb55afbe63312cfa3162f0fd5fb5b56c0211e"
+  },
+  "reviewer": {
+    "client": "Claude Code 2.1.351",
+    "model": "claude-opus-5-5",
+    "tools": [],
+    "mcp_servers": []
+  }
+}

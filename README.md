@@ -24,6 +24,10 @@ audit anchoring are deferred.
 
 ## Documentation
 
+[Published PR verification and readiness checklist](docs/alpha/publication-verification.md) ·
+[Recovery/upgrades](docs/alpha/backup-and-upgrades.md) ·
+[Conditions for non-sensitive data (not authorized)](docs/alpha/personal-data-conditions.md)
+
 - [Phase 1 execution plan](docs/phase1-plan.md) · [Authentication ADR](docs/adr/0002-phase1-authentication.md)
 - [Architecture and scope](docs/architecture.md)
 - [Security invariants](docs/security/invariants.md)

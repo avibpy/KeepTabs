@@ -1,0 +1,33 @@
+{
+  "source_base": "06aab65454bf72147dadc889ae8e665f14b64c369e070758540ea48741646c92",
+  "input_sha256": "886ea00e19d4ed4171e15751740120ab5c4917c01cecb653a80663e4bb30ac79",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "8fba743ab6d3f1084b490caec9018a37852fcce47231fefe4eab3a8a8e4525fa"
+    },
+    {
+      "path": "docs/alpha/backup-and-upgrades.md",
+      "sha256": "2de0d96a69e300684ce822e6a7a6974b4a64e47fc4d88ecba21f04ed2630e98c"
+    },
+    {
+      "path": "docs/alpha/personal-data-conditions.md",
+      "sha256": "545bbd4e99d2c8f1d17216f8714eed85a5f018fef6d63e529de15bdeaaa314a0"
+    },
+    {
+      "path": "docs/alpha/publication-verification.md",
+      "sha256": "e50e605a1ec51e3afaf8e3f8fa7d8138f649d5729527984b7c502cd1f41b1fd0"
+    },
+    {
+      "path": "docs/alpha/troubleshooting.md",
+      "sha256": "dbef9388e502021e837d42dab7c3e4a415526e9f6685fe89fb504f7d81963f98"
+    }
+  ],
+  "inert_harness_sha256": "3b9ce0f11d91b20dcdc30feb94bec71e2889c82300560cd54686fceef11d9858",
+  "reviewer": {
+    "client": "Claude Code2.1.351",
+    "model": "claude-opus-5-5",
+    "tools": [],
+    "mcp_servers": []
+  }
+}

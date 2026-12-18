@@ -12,9 +12,9 @@
 | Browser **Sign out** | Revokes that browser session; deliberately does not revoke separately authorized MCP connections |
 
 For a lost/unwanted client, revoke the KeepTabs connection **and** its IdP grant.
-Reconsent creates a new empty connection, but an existing same-user/client refresh
-credential may mint a token for it. Reconsent alone is not credential rotation or
-executable/session attestation. Default consent stays read only; proposal scope
+Complete IdP-side revocation before re-consenting the same client ID: an
+outstanding refresh token can mint a new access token for that new consent.
+Reconsent alone is not credential rotation or executable/session attestation. Default consent stays read only; proposal scope
 requires all three independent grants (token, connection, tenant policy).
 
 Revocation waits up to seven seconds for bounded final authorization/DB locks.
@@ -36,7 +36,8 @@ bytes already delivered stay outside recall.
 4. Generate configuration with `client-config`. Use the reviewed native versions,
    fixed client ID and callback, and no DCR/CIMD or arbitrary metadata fetch.
 5. Enable workspace policy and browser consent before native login. Old tokens
-   issued before exact consent may deny; complete a new login or native refresh.
+   issued before exact consent may deny; complete a new login or native refresh
+   unless the client may be compromised (follow the revocation procedure above).
    Codex must initially request `memory:read,offline_access` for bounded refresh.
    It is not a canonical-write scope.
 6. Restart the client session after configuration changes. Codex `required=true`
